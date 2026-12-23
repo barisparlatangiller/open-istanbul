@@ -1,0 +1,412 @@
+{
+ "date": "2026-12-23",
+ "routes": 400,
+ "passed": 395,
+ "failed": 5,
+ "distanceKm": 374,
+ "simulatedMinutes": 1414,
+ "roadsVisitedPercent": 45,
+ "hardWallHits": 74,
+ "underGround": 0,
+ "insideBuilding": 0,
+ "topSpeedKmh": 24.5,
+ "physicsStepMicroseconds": 4.3,
+ "memoryMB": 47,
+ "networkKm": 80.6,
+ "blockedSegments": 159,
+ "blockedPercent": 2.4,
+ "problems": [
+  {
+   "kind": "stuck",
+   "lon": 28.96956,
+   "lat": 41.026144,
+   "road": "Sarıkçı Sokağı"
+  },
+  {
+   "kind": "stuck",
+   "lon": 28.974934,
+   "lat": 41.025905,
+   "road": "Galip Dede Caddesi"
+  },
+  {
+   "kind": "stuck",
+   "lon": 28.974934,
+   "lat": 41.025905,
+   "road": "Galip Dede Caddesi"
+  },
+  {
+   "kind": "stuck",
+   "lon": 28.974934,
+   "lat": 41.025905,
+   "road": "Galip Dede Caddesi"
+  },
+  {
+   "kind": "stuck",
+   "lon": 28.974934,
+   "lat": 41.025905,
+   "road": "Galip Dede Caddesi"
+  }
+ ],
+ "blockedAt": [
+  {
+   "lon": 28.976127,
+   "lat": 41.016932,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.976127,
+   "lat": 41.016932,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.976221,
+   "lat": 41.017063,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971931,
+   "lat": 41.017064,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.97194,
+   "lat": 41.017072,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971949,
+   "lat": 41.017089,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.97195,
+   "lat": 41.017107,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971944,
+   "lat": 41.017125,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971931,
+   "lat": 41.017141,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971912,
+   "lat": 41.017153,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.97189,
+   "lat": 41.01716,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971865,
+   "lat": 41.017161,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971841,
+   "lat": 41.017156,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971821,
+   "lat": 41.017146,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971804,
+   "lat": 41.017133,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971796,
+   "lat": 41.017115,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971793,
+   "lat": 41.017097,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971799,
+   "lat": 41.017079,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971812,
+   "lat": 41.017063,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971831,
+   "lat": 41.017051,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971854,
+   "lat": 41.017044,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971879,
+   "lat": 41.017043,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971903,
+   "lat": 41.017047,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971924,
+   "lat": 41.017057,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971746,
+   "lat": 41.017211,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971775,
+   "lat": 41.017185,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971931,
+   "lat": 41.017064,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971967,
+   "lat": 41.017038,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971758,
+   "lat": 41.016891,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971872,
+   "lat": 41.01697,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971967,
+   "lat": 41.017038,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972064,
+   "lat": 41.017106,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972067,
+   "lat": 41.017108,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972623,
+   "lat": 41.016886,
+   "road": null,
+   "type": "pedestrian"
+  },
+  {
+   "lon": 28.972623,
+   "lat": 41.016886,
+   "road": null,
+   "type": "pedestrian"
+  },
+  {
+   "lon": 28.968519,
+   "lat": 41.017612,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.968654,
+   "lat": 41.017501,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.973183,
+   "lat": 41.019471,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.973079,
+   "lat": 41.019491,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.973026,
+   "lat": 41.019454,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972603,
+   "lat": 41.019772,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972578,
+   "lat": 41.019784,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972528,
+   "lat": 41.019706,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972589,
+   "lat": 41.019669,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972604,
+   "lat": 41.019661,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.97259,
+   "lat": 41.019632,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.971684,
+   "lat": 41.018349,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.973187,
+   "lat": 41.019545,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.973151,
+   "lat": 41.019486,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.973121,
+   "lat": 41.019496,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.973183,
+   "lat": 41.019471,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.973225,
+   "lat": 41.019534,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.973161,
+   "lat": 41.019558,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.97312,
+   "lat": 41.019575,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.973044,
+   "lat": 41.019559,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.97259,
+   "lat": 41.019632,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972666,
+   "lat": 41.019687,
+   "road": null,
+   "type": "footway"
+  },
+  {
+   "lon": 28.972629,
+   "lat": 41.019735,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.964577,
+   "lat": 41.020352,
+   "road": null,
+   "type": "steps"
+  },
+  {
+   "lon": 28.964644,
+   "lat": 41.020463,
+   "road": null,
+   "type": "steps"
+  }
+ ]
+}
