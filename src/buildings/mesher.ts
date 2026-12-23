@@ -2,11 +2,11 @@ import type { Building, P2 } from '../core/types';
 import { L } from './layers';
 /** Growable vertex buffer. Output is Three.js space: x, up, -north. */
 export class MeshBuilder {
-  pos: number[] = []; nor: number[] = []; uv: number[] = []; col: number[] = []; lay: number[] = []; idx: number[] = [];
-  tint: [number, number, number] = [1, 1, 1]; seed = 0; bid = 0;
+  pos: number[] = []; nor: number[] = []; uv: number[] = []; col: number[] = []; lay: number[] = []; sh: number[] = []; idx: number[] = [];
+  tint: [number, number, number] = [1, 1, 1]; seed = 0; bid = 0; /** base and height of the current building, for swaying */ zb = 0; zh = 0;
   get n() { return this.lay.length / 4; }
   v(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, w: number, layer: number, ao = 1) {
-    this.pos.push(x, z, -y); this.nor.push(nx, nz, -ny); this.uv.push(u, w); this.col.push(this.tint[0], this.tint[1], this.tint[2]); this.lay.push(layer, this.seed, ao, this.bid); return this.n - 1;
+    this.pos.push(x, z, -y); this.nor.push(nx, nz, -ny); this.uv.push(u, w); this.col.push(this.tint[0], this.tint[1], this.tint[2]); this.lay.push(layer, this.seed, ao, this.bid); this.sh.push(this.zh ? Math.max(0, Math.min(1.6, (z - this.zb) / this.zh)) : 0); return this.n - 1;
   }
   /** Vertical wall from a to b (outside on the right of a->b for counter-clockwise rings). */
   wall(a: P2, b: P2, z0: number, z1: number, u0: number, u1: number, v0: number, v1: number, layer: number, ao0 = 1, ao1 = 1) {
@@ -32,7 +32,7 @@ export class MeshBuilder {
     }
   }
   arrays() {
-    return { pos: new Float32Array(this.pos), nor: Int8Array.from(this.nor, (v) => Math.round(v * 127)), uv: new Float32Array(this.uv), col: Uint8Array.from(this.col, (v) => Math.round(Math.min(1, v) * 255)), lay: new Float32Array(this.lay), idx: new Uint32Array(this.idx) };
+    return { pos: new Float32Array(this.pos), nor: Int8Array.from(this.nor, (v) => Math.round(v * 127)), uv: new Float32Array(this.uv), col: Uint8Array.from(this.col, (v) => Math.round(Math.min(1, v) * 255)), lay: new Float32Array(this.lay), sh: Uint8Array.from(this.sh, (v) => Math.round(v * 150)), idx: new Uint32Array(this.idx) };
   }
 }
 export type MeshArrays = ReturnType<MeshBuilder['arrays']>;
@@ -91,12 +91,23 @@ export function addBuilding(m: MeshBuilder, b: Building, ox: number, oy: number,
   m.tint = wallT;
   rings.forEach((r, ri) => r.forEach((a, i) => {
     const q = r[(i + 1) % r.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 0.05) return; const e = b.e[ri]?.[i] ?? 0, blind = (e & 1) === 1 || l < 1.7, bays = Math.max(1, Math.round(l / 2.7)), u0 = Math.floor(hash(s, 7 + i) * 2);
-    if (b.g - 0.6 < z0) m.wall(a, q, b.g - 0.6, z0, 0, l / 1.9, 0, (z0 - b.g + 0.6) / 1.9, st === L.modern ? L.blank : L.rubble, 0.6, 0.75);
-    if (blind) { m.wall(a, q, z0, top, 0, l / 5, 0, b.h / 5, L.blank, 0.7, 1); return; }
-    if (gf > 0) {
-      const street = (e & 2) === 2; let k = 0;
-      if (street && shopStreet && !small) { const lay = stone || st === L.neo ? L.shopStone : L.shop, nb = Math.max(1, Math.round(l / 3.3)); m.wall(a, q, z0, z0 + gf, u0 / 2, (u0 + nb) / 2, 0, 1, lay, 0.72, 1); k = 1; }
-      if (!k) m.wall(a, q, z0, z0 + gf, 0, Math.max(1, Math.round(l / 3.3)) / 2, 0, 1, b.k === 'shed' ? L.blank : L.door, 0.72, 1);
+    const ga = b.z[ri][i], gb = b.z[ri][(i + 1) % r.length], hi = Math.max(ga, gb), lo = Math.min(ga, gb), street = (e & 2) === 2;
+    if (blind) { m.wall(a, q, Math.min(lo, z0) - 0.6, top, 0, l / 5, 0, (b.h + 1) / 5, L.blank, 0.7, 1); return; }
+    const ceil = z0 + gf; let f0 = Math.min(hi, lo + 1.1); // ground floor starts at the pavement of this very wall
+    if (gf > 0 && !small) {
+      let H = ceil - f0; if (H < 2.2) f0 = ceil; H = ceil - f0; const shop = street && shopStreet, lay = shop ? (stone || st === L.neo ? L.shopStone : L.shop) : L.door, n = Math.max(1, Math.round(l / 3.3)) / 2;
+      const extra = H > 5 ? Math.max(1, Math.round((H - 3.6) / 3.2)) : 0, gh = extra ? Math.min(3.7, H - extra * 2.7) : H; if (H > 0) { m.wall(a, q, f0, f0 + gh, shop ? u0 / 2 : 0, (shop ? u0 / 2 : 0) + n, 0, 1, lay, 0.72, 1); if (extra) m.wall(a, q, f0 + gh, ceil, u0 / 2, (u0 + bays) / 2, 0, extra / 2, st, 0.95, 1); }
+      if (lo - 0.6 < f0) m.wall(a, q, lo - 0.6, f0, 0, l / 1.9, 0, (f0 - lo + 0.6) / 1.9, st === L.modern ? L.blank : L.plinth, 0.6, 0.8);
+      if (detail && shop && H > 2.4 && l > 3.2 && hash(s, 60 + i) < 0.45) { // canvas awning
+        const d: P2 = [(q[0] - a[0]) / l, (q[1] - a[1]) / l], n2: P2 = [d[1], -d[0]], z1 = f0 + Math.min(gh, 3.7) * 0.8, w = Math.min(l - 0.5, 3.2 + hash(s, 61) * 5) / 2, c: P2 = [(a[0] + q[0]) / 2, (a[1] + q[1]) / 2], o = 1.15, P = (t: number, k: number): P2 => [c[0] + d[0] * t + n2[0] * k, c[1] + d[1] * t + n2[1] * k], A1 = P(-w, 0.05), B1 = P(w, 0.05), C1 = P(w, o), D1 = P(-w, o); if (z1 - hi > 2) {
+        m.tint = ([[0.5, 0.16, 0.13], [0.14, 0.3, 0.25], [0.86, 0.8, 0.68], [0.15, 0.22, 0.34], [0.6, 0.42, 0.2]] as [number, number, number][])[Math.floor(hash(s, 62 + i) * 5)]; m.quad([[...D1, z1 - 0.45], [...C1, z1 - 0.45], [...B1, z1], [...A1, z1]] as any, [n2[0] * 0.4, n2[1] * 0.4, 0.9], L.blank); m.quad([[...A1, z1 - 0.01], [...B1, z1 - 0.01], [...C1, z1 - 0.46], [...D1, z1 - 0.46]] as any, [0, 0, -1], L.blank); m.wall(D1, C1, z1 - 0.68, z1 - 0.45, 0, w, 0, 0.1, L.blank); m.tint = wallT; }
+      }
+    } else if (gf > 0) { m.wall(a, q, lo - 0.6, Math.max(f0, z0), 0, l / 1.9, 0, 0.6, L.plinth, 0.6, 0.8); m.wall(a, q, Math.max(f0, z0), top, 0, Math.max(1, Math.round(l / 3.3)) / 2, 0, 1, b.k === 'shed' ? L.blank : L.door, 0.72, 1); }
+    else m.wall(a, q, lo - 0.6, z0, 0, l / 1.9, 0, (z0 - lo + 0.6) / 1.9, L.plinth, 0.6, 0.8);
+    if (detail && !mos && b.h > 7 && l > 3) { // rain pipe and air-conditioning units
+      const d: P2 = [(q[0] - a[0]) / l, (q[1] - a[1]) / l], n: P2 = [d[1], -d[0]]; m.tint = [0.45, 0.44, 0.42]; if (hash(s, 70 + i) < 0.6) { const p: P2 = [a[0] + d[0] * 0.18 + n[0] * 0.07, a[1] + d[1] * 0.18 + n[1] * 0.07]; m.box(p, d, 0.055, 0.055, ga - 0.2, top - 0.5, L.lead, 0.5); }
+      const fh = (b.h - gf) / fl; if (b.k !== 'public' && b.k !== 'church') for (let k = 0; k < fl; k++) { if (hash(s, 80 + i * 7 + k) > 0.3) continue; const t = (Math.floor(hash(s, 90 + i + k) * bays) + 0.98) * (l / bays), z = z0 + gf + k * fh + 0.25; if (t > l - 0.5) continue; m.tint = [0.9, 0.9, 0.87]; m.box([a[0] + d[0] * t + n[0] * 0.2, a[1] + d[1] * t + n[1] * 0.2], d, 0.4, 0.17, z, z + 0.56, L.blank, 0.2); m.tint = [0.2, 0.2, 0.21]; m.box([a[0] + d[0] * (t - 0.08) + n[0] * 0.375, a[1] + d[1] * (t - 0.08) + n[1] * 0.375], d, 0.22, 0.01, z + 0.07, z + 0.49, L.flat, 0.2); }
+      m.tint = wallT;
     }
     if (!small) m.wall(a, q, z0 + gf, top, u0 / 2, (u0 + bays) / 2, 0, (mos ? 2 : fl) / 2, st, 0.95, 1);
     if (detail && !small && l > 2) {

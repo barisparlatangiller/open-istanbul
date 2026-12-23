@@ -1,10 +1,10 @@
 export type Level = 'low' | 'medium' | 'high' | 'ultra';
-export interface Preset { pr: number; shadow: number; near: number; props: number; view: number; reflect: boolean; tex: number; ext: number; backdrop: number; fog: number }
+export interface Preset { pr: number; shadow: number; near: number; props: number; view: number; reflect: boolean; tex: number; ext: number; backdrop: number; fog: number; people: number; cars: number; post: boolean }
 export const PRESETS: Record<Level, Preset> = {
-  low: { pr: 0.85, shadow: 1024, near: 90, props: 110, view: 900, reflect: false, tex: 256, ext: 90, backdrop: 0.45, fog: 0.00042 },
-  medium: { pr: 1, shadow: 2048, near: 170, props: 190, view: 1600, reflect: false, tex: 256, ext: 120, backdrop: 0.8, fog: 0.00026 },
-  high: { pr: 1.5, shadow: 2048, near: 280, props: 260, view: 5000, reflect: true, tex: 512, ext: 140, backdrop: 1, fog: 0.0002 },
-  ultra: { pr: 2, shadow: 4096, near: 460, props: 420, view: 5000, reflect: true, tex: 512, ext: 200, backdrop: 1, fog: 0.00018 },
+  low: { pr: 0.85, shadow: 1024, near: 90, props: 110, view: 900, reflect: false, tex: 256, ext: 90, backdrop: 0.45, fog: 0.00042, people: 24, cars: 8, post: false },
+  medium: { pr: 1, shadow: 2048, near: 170, props: 190, view: 1600, reflect: false, tex: 256, ext: 120, backdrop: 0.8, fog: 0.00026, people: 60, cars: 20, post: false },
+  high: { pr: 1.5, shadow: 2048, near: 280, props: 260, view: 5000, reflect: true, tex: 512, ext: 140, backdrop: 1, fog: 0.0002, people: 130, cars: 36, post: true },
+  ultra: { pr: 2, shadow: 4096, near: 460, props: 420, view: 5000, reflect: true, tex: 512, ext: 200, backdrop: 1, fog: 0.00018, people: 210, cars: 54, post: true },
 };
 const ORDER: Level[] = ['low', 'medium', 'high', 'ultra'];
 /** Auto quality: watches the median frame time and steps down when it stays slow, or up once when there is clear headroom. */

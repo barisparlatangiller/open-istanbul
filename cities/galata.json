@@ -1,19 +1,116 @@
 {
-  "id": "galata",
-  "name": { "tr": "Galata ve Karaköy", "en": "Galata and Karaköy" },
-  "origin": { "lon": 28.9741, "lat": 41.0256 },
-  "wideBbox": [28.94, 40.995, 29.03, 41.05],
-  "grid": { "minX": -1000, "minY": -1000, "chunk": 200, "nx": 9, "ny": 8, "terrainStep": 5 },
-  "dem": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E028_00_DEM/Copernicus_DSM_COG_10_N41_00_E028_00_DEM.tif",
-  "demEast": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E029_00_DEM/Copernicus_DSM_COG_10_N41_00_E029_00_DEM.tif",
-  "elevationAnchors": [
-    { "name": "Galata Kulesi zemini", "lon": 28.97415, "lat": 41.02564, "z": 35.0, "source": "https://islamansiklopedisi.org.tr/galata-kulesi" },
-    { "name": "Tünel Meydanı (alt istasyon ~3 m + 61.55 m)", "lon": 28.9741, "lat": 41.0286, "z": 64.5, "source": "https://en.wikipedia.org/wiki/T%C3%BCnel" }
-  ],
-  "spawns": [
-    { "id": "tower", "tr": "Galata Kulesi", "en": "Galata Tower", "lon": 28.97385, "lat": 41.02535, "look": [28.97415, 41.02564] },
-    { "id": "karakoy", "tr": "Karaköy Meydanı", "en": "Karaköy Square", "lon": 28.97515, "lat": 41.0222, "look": [28.9745, 41.0236] },
-    { "id": "tophane", "tr": "Tophane", "en": "Tophane", "lon": 28.9818, "lat": 41.0271, "look": [28.98127, 41.02675] },
-    { "id": "bridge", "tr": "Galata Köprüsü", "en": "Galata Bridge", "lon": 28.9741, "lat": 41.0212, "look": [28.9741, 41.0256] }
-  ]
+ "id": "galata",
+ "name": {
+  "tr": "Galata ve Karaköy",
+  "en": "Galata and Karaköy"
+ },
+ "origin": {
+  "lon": 28.9741,
+  "lat": 41.0256
+ },
+ "wideBbox": [
+  28.94,
+  40.995,
+  29.03,
+  41.05
+ ],
+ "grid": {
+  "minX": -1000,
+  "minY": -1000,
+  "chunk": 200,
+  "nx": 9,
+  "ny": 8,
+  "terrainStep": 5
+ },
+ "dem": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E028_00_DEM/Copernicus_DSM_COG_10_N41_00_E028_00_DEM.tif",
+ "demEast": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N41_00_E029_00_DEM/Copernicus_DSM_COG_10_N41_00_E029_00_DEM.tif",
+ "elevationAnchors": [
+  {
+   "name": "Galata Kulesi zemini",
+   "lon": 28.97415,
+   "lat": 41.02564,
+   "z": 35.0,
+   "source": "https://islamansiklopedisi.org.tr/galata-kulesi"
+  },
+  {
+   "name": "Tünel Meydanı (alt istasyon ~3 m + 61.55 m)",
+   "lon": 28.9741,
+   "lat": 41.0286,
+   "z": 64.5,
+   "source": "https://en.wikipedia.org/wiki/T%C3%BCnel"
+  }
+ ],
+ "spawns": [
+  {
+   "id": "tower",
+   "tr": "Galata Kulesi",
+   "en": "Galata Tower",
+   "lon": 28.97385,
+   "lat": 41.02535,
+   "look": [
+    28.97415,
+    41.02564
+   ]
+  },
+  {
+   "id": "karakoy",
+   "tr": "Karaköy Meydanı",
+   "en": "Karaköy Square",
+   "lon": 28.97515,
+   "lat": 41.0222,
+   "look": [
+    28.9745,
+    41.0236
+   ]
+  },
+  {
+   "id": "tophane",
+   "tr": "Tophane",
+   "en": "Tophane",
+   "lon": 28.9818,
+   "lat": 41.0271,
+   "look": [
+    28.98127,
+    41.02675
+   ]
+  },
+  {
+   "id": "bridge",
+   "tr": "Galata Köprüsü",
+   "en": "Galata Bridge",
+   "lon": 28.9741,
+   "lat": 41.0212,
+   "look": [
+    28.9741,
+    41.0256
+   ]
+  }
+ ],
+ "landmarks": {
+  "Galata Kulesi": "galata-tower"
+ },
+ "bridges": [
+  {
+   "match": "Galata Köprüsü",
+   "id": "galata",
+   "z": 7.0,
+   "ramp": 90,
+   "walk": true
+  },
+  {
+   "match": "Atatürk Köprüsü",
+   "id": "ataturk",
+   "z": 5.5,
+   "ramp": 80,
+   "walk": true
+  },
+  {
+   "match": null,
+   "id": "metro",
+   "name": "Haliç Metro Köprüsü",
+   "z": 15.0,
+   "ramp": 40,
+   "walk": false
+  }
+ ]
 }

@@ -43,6 +43,8 @@ export class CollisionWorld {
     const [cx, cy] = id.split('_').map(Number), ox = this.m.grid.minX + cx * this.m.grid.chunk, oy = this.m.grid.minY + cy * this.m.grid.chunk;
     for (const b of c.b) for (const ring of b.p) for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length]; this.add([p[0] + ox, p[1] + oy], [q[0] + ox, q[1] + oy], 0, b.b + b.h); }
   }
+  /** Solid box, used for parked cars. */
+  addBox(x: number, y: number, h: number, hl: number, hw: number, top: number) { const c = Math.cos(h), s = Math.sin(h), q = (a: number, b: number): P2 => [x + c * a - s * b, y + s * a + c * b], r = [q(-hl, -hw), q(hl, -hw), q(hl, hw), q(-hl, hw)]; r.forEach((p, i) => this.add(p, r[(i + 1) % 4], 0, top)); }
   chunkId(x: number, y: number) { const g = this.m.grid; return `${clamp(Math.floor((x - g.minX) / g.chunk), 0, g.nx - 1)}_${clamp(Math.floor((y - g.minY) / g.chunk), 0, g.ny - 1)}`; }
   /** Signed distance in metres (positive inside) for a surface layer: 0 asphalt, 1 stone, 2 grass, 3 water. */
   layer(n: number, x: number, y: number) {

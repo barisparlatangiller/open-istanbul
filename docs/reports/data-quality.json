@@ -1,12 +1,12 @@
 {
- "buildings": 2901,
+ "buildings": 2899,
  "invalid_footprints": 0,
  "height_source": {
   "e": 2824,
   "f": 69,
-  "m": 8
+  "m": 6
  },
- "size_mb": 2.89,
+ "size_mb": 2.99,
  "problems": [],
  "buildings_raw_wide": 42877,
  "invalid_geometries_repaired": 0,

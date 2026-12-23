@@ -19,6 +19,8 @@ Coordinates: metres around the city origin, x east, y north, z up. Three.js uses
 | `src/buildings` | mesh generator (Web Worker), painted textures, materials |
 | `src/environment` | trees, lamps, benches, signs, stairs, crossings |
 | `src/world` | tile streaming, bridges, quays, skyline |
+| `src/weather` | weather presets, live weather, shared rain and snow surface code, particles |
+| `src/sim` | simulations as pure maths with unit tests (earthquake) |
 | `src/water`, `src/lighting`, `src/audio`, `src/vehicles`, `src/map`, `src/ui`, `src/performance` | as named |
 
 ## Decisions
@@ -33,4 +35,8 @@ Coordinates: metres around the city origin, x east, y north, z up. Three.js uses
 
 1. Copy `cities/galata.json`: origin, bounding boxes, grid, DEM tiles, spot heights, starting points. Copy `cities/galata.pois.json` for the cards.
 2. Run the three scripts with the new id.
-3. The app path (`BASE` in `src/main.ts`), the POI import (`src/ui/ui.ts`) and landmarks (`src/buildings/mesher.ts`, bridge names in `build.py`) are still tied to Galata. A city selector is on the roadmap.
+3. Open the app with `?city=<id>`. Bridges, landmarks, starting points and cards all come from the city files; hand-built models are registered in `src/buildings/worker.ts`.
+
+## Adding a simulation
+
+Put the maths in `src/sim/<name>.ts` with no graphics imports, test it against a known result in `tests/unit`, then feed its output to a shader uniform or an overlay. State in the interface what the model leaves out. `quake.ts` is the example.

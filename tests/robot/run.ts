@@ -7,8 +7,10 @@ import { loadWorld } from '../helpers';
 import { Bicycle, noInput } from '../../src/player/controllers';
 import { Geo, wrap } from '../../src/core/geo';
 import { inside } from '../../src/physics/world';
+import { parkedAlong } from '../../src/vehicles/parked';
 import type { P2 } from '../../src/core/types';
-const { m, w, roads, chunks } = loadWorld(), geo = new Geo(m.origin), N = Number(process.argv[2]) || 120; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const { m, w, roads, chunks } = loadWorld(); let parked = 0; for (const r of roads) for (const c of parkedAlong(r, w)) { w.addBox(c.x, c.y, c.h, 2.05, 0.88, w.h.at(c.x, c.y) + 1.5); parked++; }
+const geo = new Geo(m.origin), N = Number(process.argv[2]) || 120; let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 const inBuilding = (x: number, y: number) => { const g = m.grid, cx = Math.floor((x - g.minX) / g.chunk), cy = Math.floor((y - g.minY) / g.chunk); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const c = chunks[`${cx + i}_${cy + j}`]; if (!c) continue; const px = x - g.minX - (cx + i) * g.chunk, py = y - g.minY - (cy + j) * g.chunk; for (const b of c.b) if (Math.abs(b.p[0][0][0] - px) < 90 && Math.abs(b.p[0][0][1] - py) < 90 && inside(b.p[0], px, py)) return b; } return null; };
 // graph: road vertices merged on a 0.5 m grid
 const id = new Map<string, number>(), P: P2[] = [], adj: { to: number; d: number; e: number }[][] = [], edges: { a: number; b: number; w: number; c: string; n: string | null; ok?: boolean }[] = [];
@@ -39,5 +41,5 @@ for (let k = 0; k < N; k++) {
   if (!fail && i < path.length) fail = 'timeout'; dist += bike.dist - D0; if (fail) { bad++; const [lon, lat] = geo.toLonLat(bike.body.x, bike.body.y); problems.push({ kind: fail, lon: +lon.toFixed(6), lat: +lat.toFixed(6), road: w.nearestRoad(bike.body.x, bike.body.y, true)?.r.n ?? null }); } else okR++;
 }
 const seenLen = [...visited].reduce((a, e) => a + Math.hypot(P[edges[e].a][0] - P[edges[e].b][0], P[edges[e].a][1] - P[edges[e].b][1]), 0), wall = (performance.now() - t0) / 1000;
-const rep = { date: new Date().toISOString().slice(0, 10), routes: okR + bad, passed: okR, failed: bad, distanceKm: +(dist / 1000).toFixed(1), simulatedMinutes: +(simT / 60).toFixed(0), roadsVisitedPercent: +((100 * seenLen) / total).toFixed(1), hardWallHits: hits, underGround: under, insideBuilding: inB, topSpeedKmh: +(maxV * 3.6).toFixed(1), physicsStepMicroseconds: +((wall * 1e6) / (simT / dt)).toFixed(1), memoryMB: Math.round(process.memoryUsage().heapUsed / 1e6), networkKm: +(total / 1000).toFixed(1), blockedSegments: blocked, blockedPercent: +((100 * blockedLen) / total).toFixed(1), problems, blockedAt: blockedAt.slice(0, 60) };
+const rep = { date: new Date().toISOString().slice(0, 10), parkedCars: parked, routes: okR + bad, passed: okR, failed: bad, distanceKm: +(dist / 1000).toFixed(1), simulatedMinutes: +(simT / 60).toFixed(0), roadsVisitedPercent: +((100 * seenLen) / total).toFixed(1), hardWallHits: hits, underGround: under, insideBuilding: inB, topSpeedKmh: +(maxV * 3.6).toFixed(1), physicsStepMicroseconds: +((wall * 1e6) / (simT / dt)).toFixed(1), memoryMB: Math.round(process.memoryUsage().heapUsed / 1e6), networkKm: +(total / 1000).toFixed(1), blockedSegments: blocked, blockedPercent: +((100 * blockedLen) / total).toFixed(1), problems, blockedAt: blockedAt.slice(0, 60) };
 mkdirSync('docs/reports', { recursive: true }); writeFileSync('docs/reports/robot-cyclist.json', JSON.stringify(rep, null, 1)); console.log(JSON.stringify({ ...rep, blockedAt: undefined }, null, 1)); if (under || inB || bad / (okR + bad) > 0.05) process.exitCode = 1;

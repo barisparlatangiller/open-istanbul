@@ -207,7 +207,7 @@ for i, p, g in feats("segment"):
                 if m < wd: wd = max(1.4, m); how = "clearance between buildings"
             wsrc[how] += 1
             stone = c in ("pedestrian", "living_street", "footway", "steps", "path") or surf == "paving_stones"
-            roads.append(dict(id=i, l=ln, c=c, w=round(wd, 1), n=name(p), s="stone" if stone else "asphalt", hw=how))
+            roads.append(dict(id=i, l=ln, c=c, w=round(wd, 1), n=name(p), s="stone" if stone else "asphalt", hw=how, o=any(a.get("access_type") == "denied" and (a.get("when") or {}).get("heading") == "backward" for a in (p.get("access_restrictions") or []))))
 Q["core_road_segments"], Q["road_width_source"] = len(roads), dict(wsrc)
 
 # Footprints and street centrelines come from different surveys and sometimes touch. Trim walls back to 1 m from a
@@ -225,10 +225,10 @@ bg = [b["g"] for b in core]; btree = STRtree(bg); Q["footprints_trimmed_for_stre
 
 # ---------------------------------------------------------------- bridges (footprints are mapped; deck levels are estimates)
 decks = []
-DECK = {"Galata Köprüsü": ("galata", 7.0, 90, True), "Atatürk Köprüsü": ("ataturk", 5.5, 80, True), None: ("metro", 15.0, 40, False)}
+DECK = {b["match"]: (b["id"], b["z"], b["ramp"], b["walk"], b.get("name")) for b in city.get("bridges", [])}
 for i, p, g in feats("infrastructure"):
     if p.get("subtype") == "bridge" and g.geom_type == "Polygon" and g.area > 3000 and name(p) in DECK and CORE.intersects(g):
-        key, z, rp, walk = DECK[name(p)]
+        key, z, rp, walk, label = DECK[name(p)]
         rr = g.minimum_rotated_rectangle; c = list(rr.exterior.coords); e = sorted([(math.dist(c[k], c[k + 1]), k) for k in range(4)])
         k = e[0][1]; m = lambda k: ((c[k % 4][0] + c[(k + 1) % 4][0]) / 2, (c[k % 4][1] + c[(k + 1) % 4][1]) / 2)
         a, b = m(k), m(k + 2); a, b = (a, b) if a[1] < b[1] else (b, a); L = math.dist(a, b)
@@ -236,7 +236,7 @@ for i, p, g in feats("infrastructure"):
         ux, uy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
         a = (a[0] - ux * ext, a[1] - uy * ext); b = (b[0] + ux * ext, b[1] + uy * ext)
         wd = g.area / L
-        decks.append(dict(id=key, name=name(p) or "Haliç Metro Köprüsü", a=[r2(a[0]), r2(a[1])], b=[r2(b[0]), r2(b[1])], w=r1(min(wd, e[0][0], 42)), z=z, ramp=rp, walk=walk,
+        decks.append(dict(id=key, name=name(p) or label or "", a=[r2(a[0]), r2(a[1])], b=[r2(b[0]), r2(b[1])], w=r1(min(wd, e[0][0], 42)), z=z, ramp=rp, walk=walk,
                           za=r2(ground_at(*a)), zb=r2(ground_at(*b))))
 deck_g = unary_union([LineString([d["a"], d["b"]]).buffer(d["w"] / 2, cap_style=2) for d in decks if d["walk"]])
 
@@ -281,7 +281,8 @@ for k, b in enumerate(core):
     from shapely.geometry.polygon import orient
     g = orient(g); c = b["g"].centroid; key = ck(c.x, c.y); cx, cy = map(int, key.split("_")); ox, oy = X0 + cx * C, Y0 + cy * C
     gz = [ground_at(x, y) for x, y in g.exterior.coords]; inW = water.contains(c)
-    rings, flags = [], []
+    if inW and any(LineString([q['a'], q['b']]).distance(c) < 25 for q in decks): continue
+    rings, flags, zs = [], [], []
     for ring in [g.exterior, *g.interiors]:
         pts = list(ring.coords)[:-1]; fl = []
         for q in range(len(pts)):
@@ -296,11 +297,12 @@ for k, b in enumerate(core):
                     if len(j) and L > 2:
                         f |= 2; wtree.append((k, a, d, (nx_, ny_), L))
             fl.append(f)
-        rings.append([[r1(x - ox), r1(y - oy)] for x, y in pts]); flags.append(fl)
+        zs.append([r1(ground_at(x, y)) for x, y in pts]); rings.append([[r1(x - ox), r1(y - oy)] for x, y in pts]); flags.append(fl)
     base = 1.2 if inW else (min(gz) + max(gz)) / 2 if max(gz) - min(gz) < 3 else max(gz) - 1.5
     b["base"] = base
-    o = dict(i=b["rid"] or b["id"], p=rings, e=flags, h=r1(b["h"]), f=int(b["fl"]), b=r1(base), g=r1(min(gz) if not inW else -1.5), k=b["kind"], hs=b["hs"][0], s=round(b["rnd"], 3), d=b["ds"][:1], u=b["upd"])
+    o = dict(i=b["rid"] or b["id"], p=rings, e=flags, z=zs, h=r1(b["h"]), f=int(b["fl"]), b=r1(base), g=r1(min(gz) if not inW else -1.5), k=b["kind"], hs=b["hs"][0], s=round(b["rnd"], 3), d=b["ds"][:1], u=b["upd"])
     if b["name"]: o["n"] = b["name"]
+    if b["name"] in city.get("landmarks", {}): o["lm"] = city["landmarks"][b["name"]]
     chunks[key]["b"].append(o)
 
 # steps, props
@@ -356,14 +358,14 @@ for i, p, g in feats("place"):
 cand.sort(key=lambda t: -t[0]); seen = set(); ns = 0
 for cf, n, g, cat in cand:
     if n.lower() in seen: continue
-    opts = sorted(((LineString([wtree[j][1], wtree[j][2]]).distance(g), j) for j in wt.query(g.buffer(16)) if core[wtree[j][0]]["kind"] not in ("mosque", "church") and core[wtree[j][0]]["name"] != "Galata Kulesi"))
+    opts = sorted(((LineString([wtree[j][1], wtree[j][2]]).distance(g), j) for j in wt.query(g.buffer(16)) if core[wtree[j][0]]["kind"] not in ("mosque", "church") and core[wtree[j][0]]["name"] not in city.get("landmarks", {})))
     for d, j in opts[:4]:
         k, a, e2, nn, L = wtree[j]
         if d > 16 or L < 3.2: continue
         wd = min(L - .6, 3.4, 1.0 + len(n) * .22); s = LineString([a, e2]).project(g); s = min(max(s, wd / 2 + .3), L - wd / 2 - .3)
         if any(abs(s - t) < (wd + v) / 2 + .3 for t, v in used[j]): continue
         used[j].append((s, wd)); x, y = a[0] + (e2[0] - a[0]) * s / L, a[1] + (e2[1] - a[1]) * s / L
-        chunks[ck(x, y)]["signs"].append([r2(x + nn[0] * .22), r2(y + nn[1] * .22), r2(max(core[k]["base"], ground_at(x, y)) + 3.05), r2(math.atan2(nn[1], nn[0])), r1(wd), n]); seen.add(n.lower()); ns += 1; break
+        chunks[ck(x, y)]["signs"].append([r2(x + nn[0] * .22), r2(y + nn[1] * .22), r2(core[k]["base"] + 3.05 if core[k]["base"] + 3.05 - ground_at(x, y) > 2.3 else ground_at(x, y) + 2.7), r2(math.atan2(nn[1], nn[0])), r1(wd), n]); seen.add(n.lower()); ns += 1; break
 Q["shop_signs"] = ns
 
 for cy in range(NY):
@@ -396,7 +398,7 @@ for s in city["spawns"]:
                 q = r["l"].interpolate(t, normalized=True); d = math.dist((q.x, q.y), (x, y))
                 if (best is None or d < best[2]) and free(q.x, q.y, 2.0) and CORE.contains(q) and (sees(q) or s['id'] == 'karakoy'): best = (q.x, q.y, d)
     lx, ly = fwd(*s["look"]); spawns.append(dict(id=s["id"], tr=s["tr"], en=s["en"], x=r1(best[0]), y=r1(best[1]), h=r2(math.atan2(ly - best[1], lx - best[0]))))
-(OUT / "roads.json").write_text(json.dumps([dict(p=[[r1(x), r1(y)] for x, y in r["l"].coords], c=r["c"], w=r["w"], s=r["s"][0], n=r["n"]) for r in roads], ensure_ascii=False, separators=(",", ":")))
+(OUT / "roads.json").write_text(json.dumps([dict(p=[[r1(x), r1(y)] for x, y in r["l"].coords], c=r["c"], w=r["w"], s=r["s"][0], n=r["n"], **({"o": 1} if r["o"] else {})) for r in roads], ensure_ascii=False, separators=(",", ":")))
 
 # backdrop: every other building in the wide area as one oriented box; mosques keep their identity for the skyline
 bd, mosques = [], []
@@ -416,6 +418,7 @@ man = dict(id=city["id"], name=city["name"], origin=O, proj=PROJ, grid=dict(G, t
            backdrop=dict(n=len(bd), x0=r1(wx0), y0=r1(wy0), step=STEP * bs, nx=bt.shape[1], ny=bt.shape[0], mosques=mosques),
            decks=decks, coast=coast, trams=[[[r1(x), r1(y)] for x, y in t.coords] for t in trams], hoods=hoods, spawns=spawns,
            data=dict(meta, built=datetime.date.today().isoformat()), quality=Q)
+pf = ROOT / "cities" / f"{city['id']}.pois.json"; (OUT / "pois.json").write_text(json.dumps(json.loads(pf.read_text()) if pf.exists() else [], ensure_ascii=False, separators=(",", ":")))
 (OUT / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, separators=(",", ":")))
 (ROOT / "data/metadata/quality.json").write_text(json.dumps(Q, ensure_ascii=False, indent=1))
 print(json.dumps(Q, ensure_ascii=False, indent=1)); print("spawns", spawns); print("decks", decks); print("backdrop", len(bd), "mosques", len(mosques), "coast", len(coast), "tram", len(trams))

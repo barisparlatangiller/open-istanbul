@@ -12,12 +12,18 @@ Walk, cycle and fly through Galata and Karaköy in the browser. Buildings, stree
 |---|---|
 | ![](docs/img/bicycle.jpg) | ![](docs/img/night.jpg) |
 
+![Kar / snow](docs/img/snow.jpg)
+
+**v0.2:** yağmur, kar, sis, mevsimler ve gerçek güneş konumu; canlı İstanbul havası (isteğe bağlı); insanlar ve araçlar; eğitim amaçlı deprem simülasyonu.
+Rain, snow, fog, seasons and true sun position; optional live Istanbul weather; people and cars; an educational earthquake simulation.
+
 ## Neyin gerçek, neyin tahmin olduğu / What is real and what is estimated
 
 | Gerçek veri / Real data | Tahmini veya temsili / Estimated or illustrative |
 |---|---|
 | 2.901 bina taban alanı / building footprints | Bina yüksekliklerinin %97'si / 97% of building heights |
 | Sokaklar, adları, 100'den fazla merdiven / streets, names, 100+ stairs | Cepheler, çatılar, balkonlar / façades, roofs, balconies |
+| Güneşin konumu (ay ve saate göre) / sun position (by month and time) | Hava durumu, insanlar, araçlar / weather, people, cars |
 | Kıyı çizgisi, köprülerin yeri, T1 rayı / shoreline, bridge footprints, T1 track | Zemin (30 m uydu verisinden) / ground (from 30 m satellite data) |
 | Dükkân ve mekân adları / shop and place names | Tabelaların tam yeri, ağaç ve lambaların çoğu / exact sign positions, most trees and lamps |
 
