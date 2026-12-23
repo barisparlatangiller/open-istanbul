@@ -17,6 +17,7 @@ Walk, cycle and fly through Galata and Karaköy in the browser. Buildings, stree
 ## Araştırma modu / Research mode (v0.3)
 
 ![Senaryo / scenario](docs/img/research.jpg)
+![Yürüme süresi / walking time](docs/img/access.jpg)
 
 - **Senaryo:** Marmara'da üç varsayımsal deprem için Galata'daki yer sarsıntısı, OpenQuake ile hesaplandı. Her sonuç olası aralığı, beş modelin ayrı değerlerini ve tüm parametreleri gösterir.
 - **Karşılaştır:** iki senaryo yan yana.

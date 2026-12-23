@@ -16,3 +16,14 @@ v0.1 took 3.6 to 6.9 ms on High. The difference pays for people, cars, contact s
 Menu ready after 3.9 s (first visit in v0.1: 5.8 s).
 
 Not measured: live FPS (the pane was in the background), mid-range laptops, phones, Safari, Firefox, long sessions.
+
+## v0.3, research mode, same machine and method, High, above the tower, clear sky
+
+| State | Median ms | 95% ms |
+|---|---|---|
+| Panel closed, two runs of 90 frames | 15.6, 15.7 | 17.5, 17.2 |
+| Shaking layer on, two runs | 16.5, 16.1 | 17.7, 17.3 |
+| Same scene earlier in the session: shaking layer, animation, walking layer | 11.2, 10.8, 12.2 | 14.1, 14.2, 15.6 |
+
+The layer itself costs under 1 ms. The same scene varied between 11 and 16 ms within one session, so High is close to the 60 FPS limit here; "Auto" steps down when frames are late. The scene differs from the v0.2 table, so the two are not comparable.
+Opening the panel with its first scenario: 349 ms. Walking times for the whole network: 7 ms. Building response for a scenario: 4 ms.
