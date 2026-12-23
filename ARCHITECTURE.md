@@ -1,0 +1,36 @@
+# Architecture
+
+```
+Overture + Copernicus -> scripts/download-data -> scripts/process-data -> public/data/<city> -> scripts/validate-data
+                                                                              |
+            CollisionWorld + controllers (no graphics)  <---------------------+----->  City streaming -> Three.js scene
+                    |                                                                         |
+          game loop, unit tests, robot cyclist                                    UI, sound, MapLibre mini-map
+```
+
+Coordinates: metres around the city origin, x east, y north, z up. Three.js uses (x, z, -y).
+
+| Folder | Role |
+|---|---|
+| `src/core` | types, coordinates, loading |
+| `src/terrain` | height field, ground shader |
+| `src/physics` | walls, shoreline, bridge decks, surface types |
+| `src/player` | walking, cycling, flying |
+| `src/buildings` | mesh generator (Web Worker), painted textures, materials |
+| `src/environment` | trees, lamps, benches, signs, stairs, crossings |
+| `src/world` | tile streaming, bridges, quays, skyline |
+| `src/water`, `src/lighting`, `src/audio`, `src/vehicles`, `src/map`, `src/ui`, `src/performance` | as named |
+
+## Decisions
+
+1. **One 3D world.** Three.js draws every mode. MapLibre is only the mini-map and loads after the city. Two synchronised 3D engines would double data and memory.
+2. **Own collision code instead of Rapier.** The city is walls, height and decks, so 2.5D circle-against-segment tests are enough. It adds no download, takes about 5 µs per step and runs identically in tests. Revisit if vehicles need rigid bodies.
+3. **Roads are painted, not modelled.** Signed distance maps on the terrain keep roads on every slope and make junctions exact.
+4. **Procedural materials.** Façades live in one texture array, so a tile is one draw call. The repository holds no image assets with unclear rights.
+5. **200 m tiles.** Far tiles have plain walls and roofs; near tiles add cornices, bays, balconies and street furniture. Tiles beyond the view distance are released.
+
+## Adding a city
+
+1. Copy `cities/galata.json`: origin, bounding boxes, grid, DEM tiles, spot heights, starting points. Copy `cities/galata.pois.json` for the cards.
+2. Run the three scripts with the new id.
+3. The app path (`BASE` in `src/main.ts`), the POI import (`src/ui/ui.ts`) and landmarks (`src/buildings/mesher.ts`, bridge names in `build.py`) are still tied to Galata. A city selector is on the roadmap.
