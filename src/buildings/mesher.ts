@@ -91,7 +91,7 @@ export function addBuilding(m: MeshBuilder, b: Building, ox: number, oy: number,
   m.tint = wallT;
   rings.forEach((r, ri) => r.forEach((a, i) => {
     const q = r[(i + 1) % r.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 0.05) return; const e = b.e[ri]?.[i] ?? 0, blind = (e & 1) === 1 || l < 1.7, bays = Math.max(1, Math.round(l / 2.7)), u0 = Math.floor(hash(s, 7 + i) * 2);
-    if (b.g - 0.6 < z0) m.wall(a, q, b.g - 0.6, z0, 0, l / 3, 0, (z0 - b.g + 0.6) / 3, st === L.modern ? L.blank : L.rubble, 0.6, 0.75);
+    if (b.g - 0.6 < z0) m.wall(a, q, b.g - 0.6, z0, 0, l / 1.9, 0, (z0 - b.g + 0.6) / 1.9, st === L.modern ? L.blank : L.rubble, 0.6, 0.75);
     if (blind) { m.wall(a, q, z0, top, 0, l / 5, 0, b.h / 5, L.blank, 0.7, 1); return; }
     if (gf > 0) {
       const street = (e & 2) === 2; let k = 0;

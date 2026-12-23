@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test';
+export default defineConfig({ testDir: 'tests/e2e', timeout: 240000, workers: 1, reporter: 'list', use: { baseURL: 'http://127.0.0.1:4173', launchOptions: { executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } }, webServer: { command: 'npx vite preview --port 4173 --host 127.0.0.1', port: 4173, reuseExistingServer: true } });

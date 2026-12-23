@@ -12,8 +12,8 @@
   ],
   "spawns": [
     { "id": "tower", "tr": "Galata Kulesi", "en": "Galata Tower", "lon": 28.97385, "lat": 41.02535, "look": [28.97415, 41.02564] },
-    { "id": "karakoy", "tr": "Karaköy Meydanı", "en": "Karaköy Square", "lon": 28.97545, "lat": 41.02265, "look": [28.9745, 41.0219] },
-    { "id": "tophane", "tr": "Tophane", "en": "Tophane", "lon": 28.98115, "lat": 41.02655, "look": [28.98093, 41.02637] },
+    { "id": "karakoy", "tr": "Karaköy Meydanı", "en": "Karaköy Square", "lon": 28.97515, "lat": 41.0222, "look": [28.9745, 41.0236] },
+    { "id": "tophane", "tr": "Tophane", "en": "Tophane", "lon": 28.9818, "lat": 41.0271, "look": [28.98127, 41.02675] },
     { "id": "bridge", "tr": "Galata Köprüsü", "en": "Galata Bridge", "lon": 28.9741, "lat": 41.0212, "look": [28.9741, 41.0256] }
   ]
 }

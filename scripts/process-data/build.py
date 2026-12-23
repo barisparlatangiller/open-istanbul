@@ -244,10 +244,10 @@ deck_g = unary_union([LineString([d["a"], d["b"]]).buffer(d["w"] / 2, cap_style=
 PX = 1.0; M = 4
 RNX, RNY = int((X1 - X0) / PX) + 2 * M, int((Y1 - Y0) / PX) + 2 * M; rx0, ry0 = X0 - M * PX, Y0 - M * PX
 def sdf(gs):
-    a = raster(gs, PX, rx0, ry0, RNX, RNY, 4)
-    hi = np.asarray(a > .5); d = nd.distance_transform_edt(hi) - nd.distance_transform_edt(~hi)
-    d = np.where(np.abs(d) <= 1, (a - .5) * 2 * .9, d - np.sign(d) * .5)
-    return np.clip(128 + d * 16, 0, 255).astype("u1")
+    """Distance field measured on a 0.25 m raster, then averaged to 1 m texels: straight kerbs stay straight."""
+    k = 4; hi = raster(gs, PX / k, rx0 - PX * .5 + PX / k / 2, ry0 - PX * .5 + PX / k / 2, RNX * k, RNY * k) > .5
+    d = (nd.distance_transform_edt(hi).astype("f4") - nd.distance_transform_edt(~hi).astype("f4")) / k
+    return np.clip(np.round(128 + d.reshape(RNY, k, RNX, k).mean((1, 3)) * 16), 0, 255).astype("u1")
 solid = unary_union(bg)
 road_poly = lambda sel: [r["l"].buffer(r["w"] / 2, cap_style=1) for r in roads if sel(r)]
 asphalt, stone = road_poly(lambda r: r["s"] == "asphalt"), road_poly(lambda r: r["s"] == "stone")
