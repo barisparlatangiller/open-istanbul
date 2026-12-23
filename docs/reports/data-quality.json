@@ -1,0 +1,67 @@
+{
+ "buildings": 2901,
+ "invalid_footprints": 0,
+ "height_source": {
+  "e": 2824,
+  "f": 69,
+  "m": 8
+ },
+ "size_mb": 2.89,
+ "problems": [],
+ "buildings_raw_wide": 42877,
+ "invalid_geometries_repaired": 0,
+ "tiny_dropped": 312,
+ "duplicates_dropped": 38,
+ "terrain_anchors": [
+  {
+   "name": "Galata Kulesi zemini",
+   "lon": 28.97415,
+   "lat": 41.02564,
+   "z": 35.0,
+   "source": "https://islamansiklopedisi.org.tr/galata-kulesi",
+   "before": 45.6,
+   "rawDsm": 54.3,
+   "after": 35.0
+  },
+  {
+   "name": "Tünel Meydanı (alt istasyon ~3 m + 61.55 m)",
+   "lon": 28.9741,
+   "lat": 41.0286,
+   "z": 64.5,
+   "source": "https://en.wikipedia.org/wiki/T%C3%BCnel",
+   "before": 64.9,
+   "rawDsm": 68.4,
+   "after": 64.6
+  }
+ ],
+ "core_buildings": 2901,
+ "core_height_source": {
+  "estimated": 2824,
+  "floors": 69,
+  "measured": 8
+ },
+ "core_footprint_source": {
+  "OpenStreetMap": 2718,
+  "Microsoft ML Buildings": 183
+ },
+ "core_road_segments": 1533,
+ "road_width_source": {
+  "class default": 980,
+  "clearance between buildings": 533,
+  "mapped": 20
+ },
+ "footprints_trimmed_for_streets": 327,
+ "props_mapped": {
+  "stops": 34,
+  "cross": 81,
+  "bollards": 15,
+  "lamps": 20,
+  "benches": 39,
+  "trees": 57
+ },
+ "props_estimated": {
+  "trees": 1189,
+  "lamps": 1878
+ },
+ "shop_signs": 2378
+}
