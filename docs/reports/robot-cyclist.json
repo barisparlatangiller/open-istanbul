@@ -10,10 +10,10 @@
  "underGround": 0,
  "insideBuilding": 0,
  "topSpeedKmh": 24.5,
- "physicsStepMicroseconds": 4.3,
- "memoryMB": 47,
+ "physicsStepMicroseconds": 5.5,
+ "memoryMB": 45,
  "networkKm": 80.6,
- "blockedSegments": 159,
+ "blockedSegments": 161,
  "blockedPercent": 2.4,
  "problems": [
   {
@@ -289,6 +289,12 @@
    "type": "footway"
   },
   {
+   "lon": 28.972088,
+   "lat": 41.018153,
+   "road": null,
+   "type": "footway"
+  },
+  {
    "lon": 28.972603,
    "lat": 41.019772,
    "road": null,
@@ -397,16 +403,10 @@
    "type": "steps"
   },
   {
-   "lon": 28.964577,
-   "lat": 41.020352,
+   "lon": 28.968872,
+   "lat": 41.019513,
    "road": null,
-   "type": "steps"
-  },
-  {
-   "lon": 28.964644,
-   "lat": 41.020463,
-   "road": null,
-   "type": "steps"
+   "type": "footway"
   }
  ]
 }

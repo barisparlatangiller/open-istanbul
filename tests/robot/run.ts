@@ -16,7 +16,7 @@ const node = (p: P2) => { const k = `${Math.round(p[0] * 2)}_${Math.round(p[1] *
 let blocked = 0, blockedLen = 0, total = 0; const blockedAt: { lon: number; lat: number; road: string | null; type: string }[] = [];
 for (const r of roads) for (let i = 0; i + 1 < r.p.length; i++) {
   const a = node(r.p[i]), b = node(r.p[i + 1]); if (a === b) continue; const d = Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); total += d; let ok = true, hx = 0, hy = 0;
-  for (let q = 0; q <= Math.ceil(d) && ok; q++) { const t = Math.min(d, q); const x = P[a][0] + ((P[b][0] - P[a][0]) * t) / d, y = P[a][1] + ((P[b][1] - P[a][1]) * t) / d; if (w.isWater(x, y) || inBuilding(x, y)) { ok = false; hx = x; hy = y; } }
+  for (let q = 0; q <= Math.ceil(d) && ok; q++) { const t = Math.min(d, q); const x = P[a][0] + ((P[b][0] - P[a][0]) * t) / d, y = P[a][1] + ((P[b][1] - P[a][1]) * t) / d; if (w.layer(3, x, y) > -0.3 || inBuilding(x, y)) { ok = false; hx = x; hy = y; } }
   if (!ok) { blocked++; blockedLen += d; const [lon, lat] = geo.toLonLat(hx, hy); blockedAt.push({ lon: +lon.toFixed(6), lat: +lat.toFixed(6), road: r.n, type: r.c }); continue; } if (r.c === 'steps') continue; const edge = (p: P2) => p[0] < m.grid.minX + 5 || p[1] < m.grid.minY + 5 || p[0] > m.grid.minX + m.grid.nx * m.grid.chunk - 5 || p[1] > m.grid.minY + m.grid.ny * m.grid.chunk - 5; if (edge(P[a]) || edge(P[b])) continue;
   const e = edges.length; edges.push({ a, b, w: r.w, c: r.c, n: r.n }); adj[a].push({ to: b, d, e }); adj[b].push({ to: a, d, e });
 }
