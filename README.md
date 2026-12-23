@@ -14,8 +14,19 @@ Walk, cycle and fly through Galata and Karaköy in the browser. Buildings, stree
 
 ![Kar / snow](docs/img/snow.jpg)
 
-**v0.2:** yağmur, kar, sis, mevsimler ve gerçek güneş konumu; canlı İstanbul havası (isteğe bağlı); insanlar ve araçlar; eğitim amaçlı deprem simülasyonu.
-Rain, snow, fog, seasons and true sun position; optional live Istanbul weather; people and cars; an educational earthquake simulation.
+## Araştırma modu / Research mode (v0.3)
+
+![Senaryo / scenario](docs/img/research.jpg)
+
+- **Senaryo:** Marmara'da üç varsayımsal deprem için Galata'daki yer sarsıntısı, OpenQuake ile hesaplandı. Her sonuç olası aralığı, beş modelin ayrı değerlerini ve tüm parametreleri gösterir.
+- **Karşılaştır:** iki senaryo yan yana.
+- **Erişim:** eğim ve merdivenler hesaba katılarak 5, 10, 15 dakikada yürünebilen sokaklar; varsayımsal sokak kapanmaları.
+- **Kaynak ve sınırlar:** ne biliniyor, ne tahmin, ne bilinmiyor.
+
+Three hypothetical Marmara earthquakes computed with OpenQuake, side-by-side comparison, slope-aware walking access, and a plain list of what is known, estimated and unknown.
+
+> **Deprem tahmini, hasar hesabı veya bina güvenliği değerlendirmesi değildir.** Resmî bilgi: AFAD, Kandilli, İBB.
+> Not an earthquake prediction, damage estimate or building safety assessment.
 
 ## Neyin gerçek, neyin tahmin olduğu / What is real and what is estimated
 
@@ -43,13 +54,17 @@ npm run test:e2e    # browser tests (after a build; needs: npx playwright instal
 npm run test:robot  # robot cyclist on the real street network
 ```
 
+GitHub'da **Code > Codespaces** ile de açılır / also runs in GitHub Codespaces.
+
+Senaryoları yeniden hesaplamak için / to recompute the scenarios: `engines/openquake/requirements.txt`, sonra/then `python engines/openquake/run_scenarios.py`.
+
 Veriyi yeniden üretmek için / to rebuild the data: Python 3.11+, `pip install -r scripts/requirements.txt`, `npm run data`.
 
 ## Belgeler / Documents
 
-[Mimari](ARCHITECTURE.md), [Veri kaynakları](DATA_SOURCES.md), [Yol haritası](ROADMAP.md), [Görevler ve bilinen sorunlar](TASKS.md), [Katkı](CONTRIBUTING.md), [Performans](docs/reports/performance.md)
+[Bilimsel yöntem](SCIENTIFIC_METHODS.md), [Modelin sınırları](MODEL_LIMITATIONS.md), [Doğrulama](VALIDATION.md), [Referans analizi](REFERENCE_ANALYSIS.md), [Mimari](ARCHITECTURE.md), [Veri kaynakları](DATA_SOURCES.md), [Yol haritası](ROADMAP.md), [Görevler ve bilinen sorunlar](TASKS.md), [Katkı](CONTRIBUTING.md), [Performans](docs/reports/performance.md)
 
 ## Lisans / Licence
 
-Kod / code: [MIT](LICENSE). Harita verisi / map data: ODbL, [DATA_SOURCES.md](DATA_SOURCES.md).
+Kod / code: [MIT](LICENSE); `engines/openquake/*.py` AGPL-3.0-or-later. Harita verisi / map data: ODbL, [DATA_SOURCES.md](DATA_SOURCES.md).
 © OpenStreetMap contributors, Overture Maps Foundation. Terrain: Copernicus WorldDEM-30 © DLR e.V. and Airbus Defence and Space GmbH.

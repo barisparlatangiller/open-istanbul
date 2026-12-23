@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+title: "Galata 3D: Open Istanbul"
+type: software
+authors:
+  - family-names: Parlatangiller
+    given-names: Barış
+version: 0.3.0
+date-released: 2026-12-23
+license: MIT
+repository-code: https://github.com/barisparlatangiller/open-istanbul
+url: https://barisparlatangiller.github.io/open-istanbul/

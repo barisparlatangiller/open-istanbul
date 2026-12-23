@@ -1,0 +1,1 @@
+The Python files in this folder import OpenQuake and are licensed under the [GNU Affero General Public License v3.0 or later](https://www.gnu.org/licenses/agpl-3.0.html). The rest of the repository is MIT. The JSON files they write are data and contain no OpenQuake code.

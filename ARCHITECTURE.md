@@ -37,6 +37,21 @@ Coordinates: metres around the city origin, x east, y north, z up. Three.js uses
 2. Run the three scripts with the new id.
 3. Open the app with `?city=<id>`. Bridges, landmarks, starting points and cards all come from the city files; hand-built models are registered in `src/buildings/worker.ts`.
 
+## Research mode
+
+```
+engines/openquake/scenarios.json -> run_scenarios.py (offline, Python) -> public/data/galata/scenarios/*.json
+                                                                              |
+src/sim/scenario.ts  checks and samples them     src/sim/gmm.ts      one ground motion model + intensity
+src/sim/quake.ts     building oscillators        src/sim/network.ts  walking times
+src/ui/lab.ts        panel                       src/world/overlay.ts  one texture over ground and buildings
+```
+
+- **Computation is offline.** OpenQuake and OpenSees cannot run on GitHub Pages. Computing on demand needs a separate server.
+- **A file that fails `checkScenario` is not shown.** The schema is `galata-scenario/1`; every file holds its run record.
+- **One overlay texture.** A new layer draws into it; no new shader is needed.
+- **Add a scenario:** add an entry to `scenarios.json`, run the script, run `npm test`.
+
 ## Adding a simulation
 
 Put the maths in `src/sim/<name>.ts` with no graphics imports, test it against a known result in `tests/unit`, then feed its output to a shader uniform or an overlay. State in the interface what the model leaves out. `quake.ts` is the example.

@@ -1,0 +1,7 @@
+{
+  "name": "Galata 3D",
+  "image": "mcr.microsoft.com/devcontainers/typescript-node:22",
+  "features": { "ghcr.io/devcontainers/features/python:1": { "version": "3.12" } },
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [5173]
+}
