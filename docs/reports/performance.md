@@ -1,26 +1,18 @@
-# Performance, 2026-12-23
+# Performance, v0.2, 2026-12-23
 
-Reference machine: MacBook Pro, Apple M4 Pro, Claude desktop app's built-in browser (Chromium, Metal), live site on GitHub Pages.
+Reference machine: MacBook Pro, Apple M4 Pro, Claude desktop app's built-in browser (Chromium, Metal), live site.
+Method: the game is stepped and each frame waits for the GPU (`readPixels`), 40 frames per scene. 16.7 ms or less allows 60 FPS.
 
-## Time to draw one frame
+| Quality | Scene | Median ms | 95% ms | Triangles | Resolution |
+|---|---|---|---|---|---|
+| Medium | Karaköy, rain | 3.9 | 5.3 | 2.0 M | 1024 x 768 |
+| Medium | from the air, snow | 6.0 | 8.7 | 1.8 M | 1024 x 768 |
+| High | Karaköy, rain | 8.5 | 10.3 | 4.2 M | 1536 x 1152 |
+| High | from the air, snow | 8.1 | 9.1 | 4.0 M | 1536 x 1152 |
+| Ultra | Karaköy, rain | 11.9 | 13.5 | 5.5 M | 2048 x 1536 |
+| Ultra | from the air, snow | 11.6 | 13.8 | 5.3 M | 2048 x 1536 |
 
-Measured by stepping the game and waiting for the GPU (`readPixels`), 50 frames per scene. 16.7 ms or less allows 60 FPS.
+v0.1 took 3.6 to 6.9 ms on High. The difference pays for people, cars, contact shadows, rooms behind windows and weather.
+Menu ready after 3.9 s (first visit in v0.1: 5.8 s).
 
-| Quality | Scene | Median ms | 95% ms | Draw calls | Triangles | Resolution |
-|---|---|---|---|---|---|---|
-| High | street at the tower | 3.6 | 11.1 | 204 | 1.40 M | 1536 x 1152 |
-| High | Galata Bridge, bicycle | 5.4 | 7.6 | 475 | 2.46 M | 1536 x 1152 |
-| High | from the air | 6.9 | 9.4 | 579 | 2.20 M | 1536 x 1152 |
-| Ultra | street at the tower | 5.4 | 10.8 | 219 | 1.52 M | 2048 x 1536 |
-| Ultra | Galata Bridge, bicycle | 7.4 | 8.3 | 576 | 2.85 M | 2048 x 1536 |
-| Ultra | from the air | 7.4 | 8.4 | 699 | 2.40 M | 2048 x 1536 |
-
-The live FPS counter could not be read: the browser pane was in the background and was throttled to 1 frame per second. Turn on "Show FPS" in Settings to see it.
-
-## Loading
-
-First visit 5.8 s until the menu, second visit 1.6 s. JavaScript heap 195 MB after all scenes.
-
-## Not measured yet
-
-Mid-range laptops, phones, Safari and Firefox, long sessions, slow connections. The 30 FPS goal for mid-range devices is therefore open.
+Not measured: live FPS (the pane was in the background), mid-range laptops, phones, Safari, Firefox, long sessions.
