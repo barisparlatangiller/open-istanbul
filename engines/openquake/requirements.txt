@@ -1,0 +1,24 @@
+# Python 3.11 or 3.12. openquake.engine asks for GDAL, which has no ready-made wheel; the hazard library does not need it:
+#   pip install -r engines/openquake/requirements.txt
+#   pip install --no-deps openquake.engine==3.26.2
+numpy
+scipy
+h5py
+pandas
+pyproj
+shapely
+matplotlib
+psutil
+pyzmq
+setproctitle
+toml
+docutils
+decorator
+requests
+numba
+networkx
+tables
+lxml
+h3
+alpha-shapes
+fiona

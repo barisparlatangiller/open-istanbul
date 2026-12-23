@@ -20,6 +20,7 @@ import { Soundscape } from './audio/audio';
 import { MiniMap } from './map/minimap';
 import { liveWeather, Precipitation, PRESETS_WX, wxU, type Wx } from './weather/weather';
 import { BINS, DT, LEVELS, simulate as quakeRun, type QuakeRun } from './sim/quake';
+import { Lab } from './ui/lab';
 import { Loading, MONTH_DAY, UI, type Settings } from './ui/ui';
 import { AutoQuality, FrameStats, PRESETS, type Level } from './performance/quality';
 
@@ -38,7 +39,7 @@ async function main() {
 
   let playing = false, paused = false, mode: Mode = 'walk', yaw = 0, pitch = 0, view = 0, preset = PRESETS.high, time = 0, crashT = 0; let lastSafe = { x: 0, y: 0, h: 0 };
   const walker = new Walker(world), bike = new Bicycle(world), flyer = new Flyer(world); 
-  const ui = new UI(m, pois, { playDay: () => (dayPlay = 0), quake: (l, b) => startQuake(l, b), start: (k, sp) => start(k, sp), mode: (k) => setMode(k), resume, pause, menu: () => { playing = paused = false; ui.show(null); ui.enter(false); document.exitPointerLock?.(); }, change: (s) => apply(s), data: (on) => (shared.uData.value = on ? 1 : 0), map: () => toggleMap() });
+  const ui = new UI(m, pois, { playDay: () => (dayPlay = 0), quakeStop: () => playRun(null, 1), quakePause: () => { if (quake && qT >= quake.dur) qT = 0; else qPause = !qPause; showQuake(); }, quakeSeek: (t) => { qT = t; qPause = true; stepQuake(0); showQuake(); }, quakeSpeed: (k) => (qSpeed = k), lab: () => { if (lab.isOpen) lab.close(); else { document.exitPointerLock?.(); void lab.open(); } }, start: (k, sp) => start(k, sp), mode: (k) => setMode(k), resume, pause, menu: () => { playing = paused = false; lab.close(); playRun(null, 1); ui.show(null); ui.enter(false); document.exitPointerLock?.(); }, change: (s) => apply(s), data: (on) => (shared.uData.value = on ? 1 : 0), map: () => toggleMap() });
   const level = (): Level => (ui.s.quality === 'auto' ? auto.level : ui.s.quality);
 
   const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy()), TS = PRESETS[level()].tex, ftex = await facadeTextures(TS, aniso, (f) => loading.set('l1', 0.2 + f * 0.25)), gtex = await groundTextures(TS === 512 ? 1024 : 512, aniso);
@@ -75,13 +76,13 @@ async function main() {
 
   // input
   const keys = new Set<string>(), touch = { x: 0, y: 0, fast: false, brake: false }; let hold = false, jump = false;
-  function lock() { if (mobile || params.has('nolock')) return; try { const p = canvas.requestPointerLock?.() as any; p?.catch?.(() => {}); } catch { /* drag still works */ } }
+  function lock() { if (mobile || lab.isOpen || params.has('nolock')) return; try { const p = canvas.requestPointerLock?.() as any; p?.catch?.(() => {}); } catch { /* drag still works */ } }
   window.addEventListener('keydown', (e: KeyboardEvent) => {
     if ((e.target as HTMLElement).matches?.('input,select')) return; if (!playing) return; if (e.code === 'Escape') { if (minimap.big) toggleMap(); else if (paused) resume(); else pause(); return; } if (paused) return; keys.add(e.code); if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.repeat) return;
     switch (e.code) { case 'Space': jump = true; break; case 'KeyM': toggleMap(); break; case 'KeyC': view = (view + 1) % 2; snap = true; break; case 'KeyR': reset(); break; case 'KeyE': ui.togglePoi(); break; case 'KeyI': { const d = new THREE.Vector3(); camera.getWorldDirection(d); ui.building(city.pick(camera.position, d)); break; } case 'Digit1': setMode('walk'); break; case 'Digit2': setMode('bike'); break; case 'Digit3': setMode('fly'); break; case 'KeyN': ui.toggleMute(); break; }
   });
   window.addEventListener('keyup', (e: KeyboardEvent) => keys.delete(e.code)); addEventListener('blur', () => keys.clear()); document.addEventListener('visibilitychange', () => document.hidden && keys.clear());
-  let wasLocked = false; document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === canvas; if (wasLocked && !l && playing && !paused && !minimap.big && !ui.panel) pause(); wasLocked = l; });
+  let wasLocked = false; document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === canvas; if (wasLocked && !l && playing && !paused && !minimap.big && !ui.panel && !lab.isOpen) pause(); wasLocked = l; });
   let tap = { x: 0, y: 0, t: 0 }; let look = -1, lx = 0, ly = 0; const turn = (dx: number, dy: number, k: number) => { yaw = wrap(yaw - dx * k * ui.s.sens); pitch = clamp(pitch - dy * k * ui.s.sens, -1.45, 1.45); hold = true; };
   canvas.addEventListener('pointerdown', (e) => { if (!playing || paused) return; if (e.pointerType === 'mouse' && document.pointerLockElement !== canvas) lock(); look = e.pointerId; lx = e.clientX; ly = e.clientY; tap = { x: lx, y: ly, t: performance.now() }; try { canvas.setPointerCapture(e.pointerId); } catch { /* synthetic */ } });
   canvas.addEventListener('pointermove', (e) => { if (!playing || paused) return; if (document.pointerLockElement === canvas) turn(e.movementX, e.movementY, 0.0022); else if (e.pointerId === look) { turn(e.clientX - lx, e.clientY - ly, 0.0045); lx = e.clientX; ly = e.clientY; } }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { if ((e as PointerEvent).pointerId === look) look = -1; });
@@ -106,12 +107,15 @@ async function main() {
     camera.position.copy(cam); camera.up.set(0, 1, 0); camera.lookAt(tgt); if (mode === 'bike' && view === 1) camera.rotateZ(-bike.lean * 0.5); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = snap ? fov : lerp(camera.fov, fov, 1 - Math.exp(-dt * 6)); camera.updateProjectionMatrix(); } snap = false;
   }
   function cinematic(t: number) { const a = t * 0.035 + 3.75, R = 300 + Math.sin(t * 0.05) * 50; camera.position.copy(V(Math.cos(a) * R, Math.sin(a) * R, 104 + Math.sin(t * 0.07) * 14)); camera.lookAt(V(-Math.sin(a) * 42, Math.cos(a) * 42, 58)); if (camera.fov !== 50) { camera.fov = 50; camera.updateProjectionMatrix(); } bikeM.group.visible = false; }
-  let quake: QuakeRun | null = null, qT = 0, qB = 1; const shake = new THREE.Vector3(); let rumble = 0;
-  function startQuake(l: number, boost: number) { quake = l < 0 ? null : quakeRun(LEVELS[l].pga); qT = 0; qB = boost; for (const v of shared.uQ.value) v.set(0, 0); shared.uQc.value = 0; life.shaking = false; rumble = 0; shake.set(0, 0, 0); if (quake) { const m = Math.max(...quake.peak); shared.uQp.value = quake.peak.map((p) => p / m); } ui.quakeBox(quake, 0, boost); }
+  let quake: QuakeRun | null = null, qT = 0, qB = 1, qPause = false, qSpeed = 1, qCam = false; const shake = new THREE.Vector3(); let rumble = 0;
+  const showQuake = () => ui.quakeBox(quake, qT, qB, qPause, qSpeed);
+  function playRun(r: QuakeRun | null, boost: number, cam = false) { quake = r; qT = 0; qB = boost; qPause = false; qCam = cam; for (const v of shared.uQ.value) v.set(0, 0); shared.uQc.value = 0; life.shaking = false; rumble = 0; shake.set(0, 0, 0); if (r) { const m = Math.max(...r.peak) || 1; shared.uQp.value = r.peak.map((p) => p / m); } showQuake(); }
+  const startQuake = (l: number, boost: number, cam = false) => playRun(l < 0 ? null : quakeRun(LEVELS[l].pga), boost, cam);
   function stepQuake(dt: number) {
-    if (!quake) return; const was = qT; qT += dt; const i = Math.min(quake.ax.length - 1, Math.floor(qT / DT)), on = qT < quake.dur; for (let b = 1; b < BINS; b++) shared.uQ.value[b].set(on ? quake.ux[b][i] * qB : 0, on ? quake.uy[b][i] * qB : 0);
-    const env = on ? Math.min(1, qT / 5) * (qT > 15 ? Math.exp(-0.22 * (qT - 15)) : 1) : 0; rumble = env * quake.pga; life.shaking = env > 0.12; const k = ui.s.bob ? 0.012 : 0.002; shake.set(quake.ax[i] * k, Math.sin(qT * 31) * rumble * k * 2, quake.ay[i] * k).multiplyScalar(on ? 1 : 0); shared.uQc.value = Math.min(1, Math.max(0, (qT - quake.dur * 0.8) / 4)); if (Math.floor(was * 8) !== Math.floor(qT * 8)) ui.quakeBox(quake, qT, qB);
+    if (!quake) return; const was = qT; if (!qPause) qT += dt * qSpeed; const n = quake.ax.length, f = Math.min(n - 1.001, qT / DT), i = Math.floor(f), k = f - i, on = qT < quake.dur, L = (a: Float32Array) => a[i] + (a[i + 1] - a[i]) * k; for (let b = 1; b < BINS; b++) shared.uQ.value[b].set(on ? L(quake.ux[b]) * qB : 0, on ? L(quake.uy[b]) * qB : 0);
+    let e = 0; for (let j = Math.max(0, i - 50); j < Math.min(n, i + 50); j++) e = Math.max(e, Math.abs(quake.ax[j])); const env = on && !qPause ? e / (quake.pga * 9.81) : 0; rumble = env * quake.pga; life.shaking = on && e / (quake.pga * 9.81) > 0.12; const c = qCam ? 0.012 : 0; shake.set(L(quake.ax) * c, Math.sin(qT * 31) * rumble * c * 2, L(quake.ay) * c).multiplyScalar(on && !qPause ? 1 : 0); shared.uQc.value = lab.layer === 'none' ? Math.min(1, Math.max(0, (qT - quake.dur * 0.8) / 4)) : 0; if (Math.floor(was * 8) !== Math.floor(qT * 8)) showQuake();
   }
+  const lab = new Lab(BASE, m, roads, renderer.capabilities.maxTextureSize, { lang: () => ui.s.lang, play: (r, b, c) => playRun(r, b, c), heights: (on) => (shared.uData.value = on ? 1 : 0), pos: () => { const p = pos(); return { x: p.x, y: p.y }; }, street: (x, y) => { const n = world.nearestRoad(x, y, true); return n && n.d < 60 ? n.r.n! : (world.hood(x, y) ?? ''); }, ground: (x, y) => { const t = hf.at(x, y); return t < 1.2 ? world.ground(x, y, 60).z : t; }, closed: () => { if (playing) canvas.focus(); } });
   const coastD = (x: number, y: number) => { let d = 1e9; for (const c of m.coast) for (let i = 0; i < c.length; i++) d = Math.min(d, (c[i][0] - x) ** 2 + (c[i][1] - y) ** 2); return Math.sqrt(d); };
 
   let acc = 0, hudT = 0, cityT = 0, coast = 0; const STEP = 1 / 120;
@@ -138,6 +142,6 @@ async function main() {
   function loop(now: number) { requestAnimationFrame(loop); if (manual) return; const dt = Math.min(0.25, (now - last) / 1000); last = now; stats.push(dt); if (ui.s.quality === 'auto' && playing && !paused && !document.hidden) { const l = auto.frame(dt); if (l) setLevel((lvl = l)); } frame(Math.min(dt, 0.1)); }
   loading.done(); document.body.dataset.ready = String(Math.round(performance.now())); requestAnimationFrame(loop);
   // Hooks for the automated tests; read-only for users.
-  (window as any).__galata = { m, world, city, walker, bike, flyer, camera, renderer, scene, ui, geo, stats, start, setMode, place, safe, get state() { const p = pos(); return { mode, playing, paused, x: p.x, y: p.y, z: p.z, yaw, pitch, v: bike.v, view, level: lvl, ...city.stats, ...life.stats }; }, look: (y: number, p: number) => { yaw = y; pitch = p; holdT = 99; }, step: (dt: number, n = 1, render = false) => { for (let k = 0; k < n; k++) frame(dt, render && k === n - 1); }, manual: (v: boolean) => (manual = v), setTime: (h: number, w?: string, mo?: number) => { ui.s.hour = h; if (w) ui.s.weather = w as Settings['weather']; if (mo) ui.s.month = mo - 1; apply(ui.s); Object.assign(wx, wxGoal); light(); }, wx, post, life, startQuake, shared, bytes: () => bytes };
+  (window as any).__galata = { m, world, city, walker, bike, flyer, camera, renderer, scene, ui, geo, stats, start, setMode, place, safe, get state() { const p = pos(); return { mode, playing, paused, x: p.x, y: p.y, z: p.z, yaw, pitch, v: bike.v, view, level: lvl, ...city.stats, ...life.stats }; }, look: (y: number, p: number) => { yaw = y; pitch = p; holdT = 99; }, step: (dt: number, n = 1, render = false) => { for (let k = 0; k < n; k++) frame(dt, render && k === n - 1); }, manual: (v: boolean) => (manual = v), setTime: (h: number, w?: string, mo?: number) => { ui.s.hour = h; if (w) ui.s.weather = w as Settings['weather']; if (mo) ui.s.month = mo - 1; apply(ui.s); Object.assign(wx, wxGoal); light(); }, wx, post, life, startQuake, lab, shared, quakeState: () => ({ t: qT, paused: qPause, speed: qSpeed, shake: shake.length() }), bytes: () => bytes };
 }
 main().catch((e) => { console.error(e); new Loading(navigator.language.startsWith('tr') ? 'tr' : 'en').fail('fail'); });

@@ -1,0 +1,29 @@
+{
+  "model_version": "0.1.0",
+  "site": {"name": "Galata Tower", "lon": 28.9741, "lat": 41.0256},
+  "gsims": [
+    {"id": "BooreEtAl2014", "cite": "Boore, Stewart, Seyhan & Atkinson (2014), Earthquake Spectra 30(3)"},
+    {"id": "CampbellBozorgnia2014", "cite": "Campbell & Bozorgnia (2014), Earthquake Spectra 30(3)"},
+    {"id": "ChiouYoungs2014", "cite": "Chiou & Youngs (2014), Earthquake Spectra 30(3)"},
+    {"id": "AbrahamsonEtAl2014", "cite": "Abrahamson, Silva & Kamai (2014), Earthquake Spectra 30(3)"},
+    {"id": "AkkarEtAlRjb2014", "cite": "Akkar, Sandikkaya & Bommer (2014), Bull. Earthquake Eng. 12"}
+  ],
+  "vs30": [360, 500, 760],
+  "seed": 1999,
+  "samples": 1000,
+  "geometry_source": {"cite": "Pulido, Ojeda, Atakan & Kubo (2004), Tectonophysics 391, Table 1: fault segment end points, 20 km seismogenic depth", "url": "https://web.itu.edu.tr/~taymaz/docs/NPulido-etal.pdf"},
+  "scenarios": [
+    {"id": "marmara-75", "mag": 7.5, "tr": "Marmara, iki segment birlikte", "en": "Marmara, two segments together",
+     "trace": [[27.570, 40.735], [28.800, 40.870], [29.305, 40.732]], "top": 0, "bottom": 20, "hypo": [28.800, 40.870, 10],
+     "why_tr": "Yayımlanmış iki fay segmentinin birlikte kırıldığı büyük örnek. İBB’nin kayıp tahminlerinde kullanılan büyüklükle aynı, fakat fay modeli farklı; sonuçlar İBB sonuçlarıyla karıştırılmamalı.",
+     "why_en": "A large example where two published fault segments break together. Same magnitude as the municipality’s loss study but a different fault model, so the results must not be mixed."},
+    {"id": "marmara-70", "mag": 7.0, "tr": "Orta Marmara segmentinin doğusu", "en": "Eastern part of the Central Marmara segment",
+     "trace": [[28.107, 40.794], [28.800, 40.870]], "top": 3, "bottom": 17, "hypo": [28.455, 40.832, 10],
+     "why_tr": "Orta Marmara segmentinin Galata’ya yakın 59 km’lik bölümü. Uzunluk, büyüklükten Wells ve Coppersmith (1994) bağıntısıyla hesaplandı.",
+     "why_en": "The 59 km of the Central Marmara segment closest to Galata. Length follows from magnitude with Wells and Coppersmith (1994)."},
+    {"id": "adalar-65", "mag": 6.5, "tr": "Adalar segmentinin batısı", "en": "Western part of the Princes' Islands segment",
+     "trace": [[28.800, 40.870], [29.125, 40.781]], "top": 5, "bottom": 15, "hypo": [28.963, 40.826, 10],
+     "why_tr": "Galata’nın güneyindeki segmentin 29 km’lik bölümünde daha küçük bir örnek. Uzunluk aynı bağıntıyla hesaplandı.",
+     "why_en": "A smaller example on 29 km of the segment south of Galata. Length follows from the same relation."}
+  ]
+}

@@ -19,8 +19,11 @@ export function groundMotion(peak: number, seed: number, dur = 34): Float32Array
   for (let k = 0; k < 90; k++) { const w = 2 * Math.PI * (0.25 + (k / 90) * 9.5 + r() * 0.1), q = (w / wg) ** 2, g = Math.sqrt((1 + 4 * zg * zg * q) / ((1 - q) ** 2 + 4 * zg * zg * q)) * Math.min(1, (w / 3) ** 2), ph = r() * 6.2832; for (let i = 0; i < n; i++) a[i] += g * Math.sin(w * i * DT + ph); }
   let m = 0; for (let i = 0; i < n; i++) { const t = i * DT; a[i] *= t < 5 ? (t / 5) ** 2 : t < 15 ? 1 : Math.exp(-0.22 * (t - 15)); m = Math.max(m, Math.abs(a[i])); } for (let i = 0; i < n; i++) a[i] *= peak / m; return a;
 }
-export interface QuakeRun { pga: number; ax: Float32Array; ay: Float32Array; ux: Float32Array[]; uy: Float32Array[]; peak: number[]; dur: number }
-export function simulate(pga: number, seed = 1999): QuakeRun {
-  const ax = groundMotion(pga * 9.81, seed), ay = groundMotion(pga * 9.81 * 0.8, seed + 77), ux: Float32Array[] = [], uy: Float32Array[] = [], peak: number[] = [];
-  for (let b = 0; b < BINS; b++) { ux.push(respond(ax, period(b))); uy.push(respond(ay, period(b))); let m = 0; for (let i = 0; i < ax.length; i++) m = Math.max(m, Math.hypot(ux[b][i], uy[b][i])); peak.push(m); } return { pga, ax, ay, ux, uy, peak, dur: ax.length * DT };
+export interface QuakeRun { synthetic: boolean; pga: number; ax: Float32Array; ay: Float32Array; ux: Float32Array[]; uy: Float32Array[]; peak: number[]; dur: number }
+/** Shake every storey count with two horizontal ground motions in m/s². */
+export function run(ax: Float32Array, ay: Float32Array, synthetic: boolean): QuakeRun {
+  const ux: Float32Array[] = [], uy: Float32Array[] = [], peak: number[] = []; let g = 0; for (let i = 0; i < ax.length; i++) g = Math.max(g, Math.abs(ax[i]), Math.abs(ay[i]));
+  for (let b = 0; b < BINS; b++) { ux.push(respond(ax, period(b))); uy.push(respond(ay, period(b))); let m = 0; for (let i = 0; i < ax.length; i++) m = Math.max(m, Math.hypot(ux[b][i], uy[b][i])); peak.push(m); } return { synthetic, pga: g / 9.81, ax, ay, ux, uy, peak, dur: ax.length * DT };
 }
+/** Teaching motion with a chosen peak; not tied to any earthquake. */
+export const simulate = (pga: number, seed = 1999): QuakeRun => run(groundMotion(pga * 9.81, seed), groundMotion(pga * 9.81 * 0.8, seed + 77), true);
