@@ -20,7 +20,7 @@ float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i)
 void wxSurface(inout vec3 c,inout float ro,inout float flat_,vec3 p,float up,float road){
  float cs=smoothstep(.45,.7,wn(p.xz*.0042+uWxT*.012)*.65+wn(p.xz*.011-uWxT*.02)*.35);c*=1.-uWx.z*cs*.42;
  if(uWx.x>.01){float pud=smoothstep(.56,.68,wn(p.xz*.42)*.7+wn(p.xz*1.7)*.3)*smoothstep(.9,.98,up);c*=mix(1.,mix(.72,.5,max(up,0.)),uWx.x);ro=mix(ro,mix(max(.22,ro*.5),.04,pud),uWx.x*max(.35,up));flat_=max(flat_,pud*uWx.x);}
- if(uWx.y>.01){float n=wn(p.xz*1.3)*.5+wn(p.xz*5.)*.25+wn(p.xz*.21)*.35;float k=smoothstep(.35,.75,up)*smoothstep(1.02-uWx.y*(1.-road*.42),1.25-uWx.y*(1.-road*.42),n+.42);c=mix(c,vec3(.86,.89,.95)*(.93+.09*wn(p.xz*9.)),k);ro=mix(ro,.82,k);flat_=max(flat_,k*.75);}
+ if(uWx.y>.01){float n=wn(p.xz*1.3)*.5+wn(p.xz*5.)*.25+wn(p.xz*.21)*.35;float k=smoothstep(.35,.75,up)*smoothstep(1.02-uWx.y*(1.-road*.42),1.25-uWx.y*(1.-road*.42),n+.42)*smoothstep(0.,.3,uWx.y);c=mix(c,vec3(.86,.89,.95)*(.93+.09*wn(p.xz*9.)),k);ro=mix(ro,.82,k);flat_=max(flat_,k*.75);}
 }`;
 const LIVE: [number[], WxName][] = [[[0, 1], 'clear'], [[2], 'partly'], [[3], 'overcast'], [[45, 48], 'fog'], [[71, 73, 75, 77, 85, 86], 'snow']];
 /** Current conditions from Open-Meteo (CC BY 4.0, no key, no user data sent beyond the request itself). Only called when the user picks "live". */

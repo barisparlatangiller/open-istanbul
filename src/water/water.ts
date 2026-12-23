@@ -20,6 +20,7 @@ vec3 c=mix(body,rf,F);float sp=pow(max(dot(R,normalize(uSun)),0.),mix(900.,260.,
 }` };
     this.mesh = new Reflector(new THREE.PlaneGeometry(w, h), { textureWidth: 512, textureHeight: 512, clipBias: 0.02, shader, multisample: 0 }); this.mesh.rotation.x = -Math.PI / 2; const mat = this.mesh.material as THREE.ShaderMaterial; this.u = mat.uniforms; for (const k of Object.keys(atm.uniforms)) (this.u as any)[k] = (atm.uniforms as any)[k]; this.u.uWind = wxU.uWind as any; this.reflect = this.mesh.onBeforeRender; this.setReflection(false);
   }
+  setLevel(v: number) { this.mesh.position.y = v; this.mesh.updateMatrixWorld(); }
   setFog(d: number) { this.u.uFog.value = d; }
   private want = false; private live = true;
   setReflection(on: boolean) { this.want = on; this.apply(); }

@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Parlatangiller
     given-names: Barış
-version: 0.3.0
+version: 0.4.0
 date-released: 2026-12-23
 license: MIT
 repository-code: https://github.com/barisparlatangiller/open-istanbul

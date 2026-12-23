@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { smooth } from '../core/geo';
+import { sunVector } from '../sim/sun';
 /** Real solar position for the city's coordinates. day = day of year, hour = local clock (UTC+3). Returns unit vector toward the sun (x east, y up, z south). */
 export function sunDirection(lat: number, lon: number, day: number, hour: number): THREE.Vector3 {
-  const r = Math.PI / 180, B = ((day - 81) * 360) / 365, dec = 23.45 * Math.sin(B * r) * r, eot = 9.87 * Math.sin(2 * B * r) - 7.53 * Math.cos(B * r) - 1.5 * Math.sin(B * r), solar = hour + (4 * (lon - 45) + eot) / 60, H = (solar - 12) * 15 * r, p = lat * r;
-  const up = Math.sin(p) * Math.sin(dec) + Math.cos(p) * Math.cos(dec) * Math.cos(H), east = -Math.cos(dec) * Math.sin(H), north = Math.sin(dec) * Math.cos(p) - Math.cos(dec) * Math.sin(p) * Math.cos(H); return new THREE.Vector3(east, up, -north).normalize();
+  const [e, u, n] = sunVector(lat, lon, day, hour); return new THREE.Vector3(e, u, -n).normalize();
 }
 export const SKY_GLSL = /* glsl */ `
 uniform vec3 uSun; uniform vec3 uZen; uniform vec3 uHor; uniform vec3 uGlow; uniform float uNight; uniform float uTime; uniform vec3 uSunCol; uniform float uCloud;
@@ -17,7 +17,7 @@ vec3 skyFull(vec3 d){vec3 c=skyBase(d);
  float sd=dot(d,uSun);c+=uSunCol*(smoothstep(.99985,.99993,sd)*18.+pow(max(sd,0.),900.)*1.1)*step(-.02,uSun.y)*pow(1.-uCloud,1.5);return c;}
 `;
 export class Atmosphere {
-  uniforms = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0.12 } }; private envT = -1; baseFog = 0.0002;
+  uniforms = { uSun: { value: new THREE.Vector3(0, 1, 0) }, uZen: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() }, uSunCol: { value: new THREE.Color() }, uNight: { value: 0 }, uTime: { value: 0 }, uCloud: { value: 0.12 } }; private envT = -1; /** seconds between updates of the reflected sky; 0 while a film is rendered */ envStep = 0.3; baseFog = 0.0002;
   sun = new THREE.DirectionalLight(0xffffff, 3); hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 0.6); dome: THREE.Mesh; fog = new THREE.FogExp2(0xffffff, 0.00022); hour = 0; night = 0; private envScene = new THREE.Scene(); private pmrem: THREE.PMREMGenerator; private envRT: THREE.WebGLRenderTarget | null = null; private extent = 0;
   constructor(private scene: THREE.Scene, private renderer: THREE.WebGLRenderer, private pos: { lat: number; lon: number }) {
     const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: this.uniforms, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: `varying vec3 vD;${SKY_GLSL}void main(){gl_FragColor=vec4(skyFull(normalize(vD)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
@@ -33,7 +33,7 @@ export class Atmosphere {
     u.uZen.value.copy(C(0x050b1c)).lerp(C(0x1d3a6b), tw).lerp(C(0x3a74bd), dayF); u.uHor.value.copy(C(0x101a30)).lerp(C(0x8a7f92), tw).lerp(C(0xf0b487), gold * 0.75).lerp(C(0xbcd6ec), dayF * (1 - gold * 0.6)); u.uGlow.value.copy(C(0xff7a2e)).multiplyScalar(gold * 1.5).add(C(0xfff0d0).multiplyScalar(0.28 * dayF));
     u.uSunCol.value.copy(C(0xff8a3c)).lerp(C(0xfff1dc), smooth(0.02, 0.42, e)); u.uCloud.value = cloud; const open = 1 - 0.93 * smooth(0.55, 1, cloud), moon = this.night > 0.6; this.sun.color.copy(moon ? C(0x8fa8d8) : u.uSunCol.value); this.sun.intensity = (moon ? 0.28 : 3.6 * smooth(-0.03, 0.16, e)) * open;
     (this.sun as any).dir = moon ? new THREE.Vector3(-0.4, 0.75, 0.35).normalize() : d.clone().setY(Math.max(d.y, 0.045)).normalize(); this.hemi.color.copy(u.uZen.value).lerp(u.uHor.value, 0.7).lerp(C(0xffffff), 0.35); this.hemi.groundColor.set(0x8a7a66); this.hemi.intensity = (0.3 + 0.3 * this.night + 0.55 * dayF) * (1 + 0.75 * (1 - open)) * (1 + snow * 0.35); if (snow > 0.05) this.hemi.groundColor.lerp(C(0xc4cede), snow * 0.8); this.fog.density = this.baseFog * fogK; const lum = u.uHor.value.r * 0.3 + u.uHor.value.g * 0.55 + u.uHor.value.b * 0.15; if (cloud > 0.6) u.uHor.value.lerp(new THREE.Color(lum * 0.9, lum * 0.95, lum), smooth(0.6, 1, cloud) * 0.85); this.fog.color.copy(u.uHor.value).multiplyScalar(0.96); this.renderer.toneMappingExposure = 0.92 + this.night * 0.35 + gold * 0.06;
-    if (Math.abs(now - this.envT) < 0.3) return; this.envT = now;
+    if (Math.abs(now - this.envT) < this.envStep) return; this.envT = now;
     const rt = this.pmrem.fromScene(this.envScene, 0.03); this.scene.environment = rt.texture; this.scene.environmentIntensity = 0.8 - 0.25 * this.night; this.envRT?.dispose(); this.envRT = rt;
   }
   /** Keep the shadow box on the viewer and snap it to texels so edges do not crawl. */

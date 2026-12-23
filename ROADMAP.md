@@ -6,6 +6,8 @@
 
 **v0.3 (done):** research mode. OpenQuake scenarios with uncertainty and run records, comparison, timeline, walking access, scientific tests.
 
+**v0.4 (done):** 30 Days of Galata: scenes with share links, sun hours, rainwater, water level, film renderer (`scripts/render`).
+
 ## Resilience track
 
 | Stage | Content | Gate |

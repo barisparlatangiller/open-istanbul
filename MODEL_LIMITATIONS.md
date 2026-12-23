@@ -13,6 +13,13 @@
 9. **Building heights:** 97 % estimated, so storey counts and sway are too.
 10. **Walking times** ignore crowds, darkness, debris, gates and closing hours of underpasses.
 
+## 30-day scenes
+
+- **Water level:** land joined to the sea and lower than the chosen level. No waves, drains, walls, time or probability. The 30 m terrain can be wrong by several metres, more than the steps shown.
+- **Rainwater:** every hollow is filled, nothing soaks in, no drain works, buildings are walls (D8 on 2 m cells). It shows a tendency, not discharge.
+- **Sun hours:** clear sky, half-hour steps, 2 m cells, estimated building heights, no trees, no hills outside the area.
+- **Weather, people, traffic:** staged.
+
 ## Needs expert review
 
 | Topic | Who |

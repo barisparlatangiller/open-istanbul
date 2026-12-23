@@ -14,6 +14,15 @@ Walk, cycle and fly through Galata and Karaköy in the browser. Buildings, stree
 
 ![Kar / snow](docs/img/snow.jpg)
 
+## 30 Günde Galata / 30 Days of Galata (v0.4)
+
+[Tüm sahneler / all scenes](https://barisparlatangiller.github.io/open-istanbul/?days)
+
+![](public/days/01.jpg)
+
+Bisiklet, zaman, su ve şehir üzerine 30 sahne; her birinin kendi bağlantısı var (`day/01/` … `day/30/`). Güneş süresi, yağmur suyunun yolu, yokuşlar ve yürüme süreleri tarayıcıda hesaplanır. Su sahneleri taşkın haritası değildir.
+Thirty scenes about cycling, time, water and the city, each with its own link. Sun hours, rainwater paths, slopes and walking times are computed in the browser. The water scenes are not flood maps.
+
 ## Araştırma modu / Research mode (v0.3)
 
 ![Senaryo / scenario](docs/img/research.jpg)

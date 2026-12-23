@@ -52,6 +52,10 @@ src/ui/lab.ts        panel                       src/world/overlay.ts  one textu
 - **One overlay texture.** A new layer draws into it; no new shader is needed.
 - **Add a scenario:** add an entry to `scenarios.json`, run the script, run `npm test`.
 
+## 30-day scenes
+
+`scripts/days.py` holds texts and scenes and writes `days.json` and the share pages. `src/tour/tour.ts` plays them on the site and for the films in `scripts/render`. `src/sim/land.ts` computes sun, rainwater and water level. `scripts/day-facts.ts` prints every number used in the texts; tests compare them with the data.
+
 ## Adding a simulation
 
 Put the maths in `src/sim/<name>.ts` with no graphics imports, test it against a known result in `tests/unit`, then feed its output to a shader uniform or an overlay. State in the interface what the model leaves out. `quake.ts` is the example.
