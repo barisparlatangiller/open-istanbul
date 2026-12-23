@@ -28,7 +28,7 @@ S = [
 ]
 JS = src[src.index('JS = """') + 8:src.index('"""\nPLAY')]
 JS = JS.replace("x.fillStyle='#f0b184';x.font='30px RSans';x.fillText('Day '+d.id+' / 30',56,84);", "").replace("x.font='68px RSerif'", "x.font='74px RSerif'").replace("y=158", "y=126").replace("y+=74", "y+=80").replace("(d.hook||d.en[0])", "d.text").replace("return c.toDataURL('image/jpeg',.92)", "if(d.small){x.font='30px RSans';x.fillStyle='#f0b184';x.fillText(d.small,56,y+52)}return c.toDataURL('image/jpeg',.94)")
-PLAY = """async(d)=>{const G=window.__galata;d.id=100+d.n;G.days.days.push(d);G.tour.video=true;document.querySelectorAll('#ui,#days,#lab').forEach(q=>q.style.visibility='');G.days.open(d.id);const e=Date.now();while(Date.now()-e<90000){await new Promise(r=>setTimeout(r,100));G.step(.0001,1);if(!G.state.busy&&Date.now()-e>1500&&G.tour.ready)break}document.querySelectorAll('#ui,#days,#lab').forEach(q=>q.style.visibility='hidden')}"""
+PLAY = """async(d)=>{const G=window.__galata;d.id=100+d.n;G.days.days.push(d);G.tour.video=true;document.querySelectorAll('#ui,#days,#lab').forEach(q=>q.style.visibility='');G.days.open(d.id);const e=Date.now();while(Date.now()-e<90000){await new Promise(r=>setTimeout(r,100));G.step(.0001,1);G.city.update(G.state.x,G.state.y,20);if(!G.state.busy&&Date.now()-e>1500&&G.tour.ready)break}document.querySelectorAll('#ui,#days,#lab').forEach(q=>q.style.visibility='hidden')}"""
 OUT.mkdir(parents=True, exist_ok=True)
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]); g = b.new_context(viewport=dict(width=W, height=H)).new_page(); g.on("pageerror", lambda e: print("ERR", e))

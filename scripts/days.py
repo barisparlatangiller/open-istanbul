@@ -29,7 +29,7 @@ day("ride", ["Climbing Kumbaracı Yokuşu", "450 metres at an average of about 1
     ride([372, 159], [130, 470], 3.2, cuts=[0.52]), 10.5, 5, note=MODEL)
 day("ride", ["108 flights of stairs", "About 2 km of this district is stairs. For most maps they are a thin dashed line. For anyone with a pram, a suitcase or a wheelchair they are a wall. This one, on Set Sokağı, climbs almost 12 metres.", "Which stairs in your city do you avoid?"],
     ["108 merdiven", "Bu bölgenin yaklaşık 2 kilometresi merdiven. Çoğu haritada ince kesikli bir çizgi. Bebek arabası, valiz veya tekerlekli sandalyesi olan için ise duvar. Bu, Set Sokağı’ndaki; neredeyse 12 metre tırmanıyor.", "Şehrinde hangi merdivenden kaçınırsın?"],
-    dict(k="stairs", n="Set Sokağı"), 16, 5)
+    dict(k="stairs", n="Set Sokağı"), 13.5, 6)
 day("ride", ["Sunrise on Galata Bridge", "The sun is where it really is at this hour in June, calculated for Istanbul’s coordinates. The anglers are invented, but I could not leave the bridge without them.", "Early ride or late sleep?"],
     ["Galata Köprüsü’nde gün doğumu", "Güneş, haziranda bu saatte gerçekten olduğu yerde; İstanbul’un koordinatlarına göre hesaplanıyor. Balıkçılar hayal ürünü, ama köprüyü onlarsız bırakamadım.", "Erken sürüş mü, geç uyku mu?"],
     ride([-205, -855], [44, -389], 7, cuts=[0.12, 0.6]), 6.0, 6, T=10, video=True)
@@ -68,8 +68,8 @@ day("time", ["Blue hour", "Twenty minutes in which the sky and the windows are e
 day("water", ["Where would the rain run?", "Suppose no drain works and nothing soaks in. Every drop then takes the steepest way down between the buildings. The streets become the river system.", "Does your street carry water or collect it?"],
     ["Yağmur nereye akardı?", "Hiçbir kanal çalışmasa ve toprak suyu emmese, her damla binaların arasından en dik yolu seçerdi. Sokaklar akarsu ağına dönüşüyor.", "Senin sokağın suyu taşıyor mu, topluyor mu?"],
     line([80, -690, 520], [80, -640, 500], [60, -20, 20], fov=52), 13, 11, layer="flow", note=MODEL)
-day("water", ["Follow one raindrop", "It lands beside Galata Tower, 34 metres above the sea. About 700 metres of streets later it reaches the shore at Karaköy.", "What should catch it on the way: trees, soil, tanks?"],
-    ["Bir damlayı takip et", "Galata Kulesi’nin yanına, denizden 34 metre yukarıya düşüyor. Yaklaşık 700 metre sokak sonra Karaköy’de kıyıya varıyor.", "Yolda onu ne tutmalı: ağaç mı, toprak mı, sarnıç mı?"],
+day("water", ["Follow one raindrop", "It lands beside Galata Tower, 34 metres above the sea. About 700 metres of streets later it reaches the shore at Karaköy. The line is drawn over the roofs so you can follow it between the buildings.", "What should catch it on the way: trees, soil, tanks?"],
+    ["Bir damlayı takip et", "Galata Kulesi’nin yanına, denizden 34 metre yukarıya düşüyor. Yaklaşık 700 metre sokak sonra Karaköy’de kıyıya varıyor. Çizgi, binaların arasında izlenebilsin diye çatıların üzerinden görünüyor.", "Yolda onu ne tutmalı: ağaç mı, toprak mı, sarnıç mı?"],
     dict(k="drop", a=[0, -18]), 12, 11, "overcast", T=12, video=True, layer="drop", note=MODEL)
 day("water", ["Two metres", "Karaköy lies low. In the model, water standing 2 metres above today’s sea level would reach about 20 hectares and 106 buildings of this small area, mostly along the quays.", "Who should decide what gets protected first?"],
     ["İki metre", "Karaköy alçakta. Modelde su bugünkü deniz seviyesinin 2 metre üstüne çıksa, bu küçük alanda çoğu rıhtım boyunca yaklaşık 20 hektara ve 106 binaya ulaşıyor.", "Önce neyin korunacağına kim karar vermeli?"],
@@ -101,7 +101,7 @@ day("city", ["A city in slices", "The model from the shoreline upwards. You see 
     orb([20, -60, 30], 420, 190, [3.9, 4.6]), 17, 6, T=12, video=True, clip=[2, 82])
 day("city", ["Trams, ferries, people", "The tram follows its mapped track. Ferries, cars and people are invented, because no open data tells me who was there. A city model without people is a floor plan.", "What would you add next?"],
     ["Tramvay, vapur, insanlar", "Tramvay haritadaki hattını izliyor. Vapurlar, arabalar ve insanlar hayal ürünü, çünkü kimin orada olduğunu söyleyen açık veri yok. İnsansız bir şehir modeli kat planından ibaret.", "Sırada ne eklerdin?"],
-    line([128, -452, 15], [116, -446, 14], [55, -385, 5], fov=56), 17.2, 5, "partly")
+    line([190, -500, 20], [176, -488, 19], [60, -395, 12], fov=54), 17.2, 5, "partly")
 day("city", ["Now you drive", "No video today. Open the link, press W, and tell me where you ended up. It runs in the browser, free, without an account.", "Where did you get lost?"],
     ["Şimdi sen sür", "Bugün video yok. Bağlantıyı aç, W’ye bas ve kendini nerede bulduğunu yaz. Tarayıcıda çalışıyor, ücretsiz, üyelik istemiyor.", "Nerede kayboldun?"],
     ride(TOP, K, 6, cuts=[0.74]), 18.6, 5, "partly")
